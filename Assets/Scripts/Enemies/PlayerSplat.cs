@@ -4,9 +4,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Ce qui arrive au joueur quand un fruit le touche. Volontairement SANS aucune frustration :
-/// pas de mort, pas de perte de score (par défaut), juste une grosse éclaboussure de jus à l'écran,
-/// un petit coup de coude et 2 secondes d'immunité pendant lesquelles les ennemis se calment.
+/// Ce qui arrive au joueur quand un fruit le touche : perte de PV (voir <see cref="PlayerHealth"/>, mort à 0 PV),
+/// une grosse éclaboussure de jus à l'écran, un petit coup de coude et 2 secondes d'immunité
+/// pendant lesquelles les ennemis se calment.
 ///
 /// Se branche tout seul sur le joueur (voir <see cref="Get"/>), mais on peut aussi l'ajouter à la main
 /// sur l'objet Player et lui donner un RectTransform + un Sprite pour personnaliser l'écran.
@@ -14,6 +14,10 @@ using UnityEngine.UI;
 public class PlayerSplat : MonoBehaviour
 {
     static PlayerSplat instance;
+
+    [Header("Dégâts")]
+    [Tooltip("PV perdus à chaque touche (le joueur meurt à 0 PV, voir PlayerHealth).")]
+    [SerializeField] private int damagePerHit = 1;
 
     [Header("Confort de jeu")]
     [Tooltip("Après une touche, le joueur est intouchable pendant ce temps.")]
@@ -46,6 +50,7 @@ public class PlayerSplat : MonoBehaviour
     readonly List<ScreenBlob> blobs = new List<ScreenBlob>();
 
     PlayerController controller;
+    PlayerHealth health;
     CharacterController character;
     CameraShake cameraShake;
     float immuneUntil;
@@ -91,6 +96,11 @@ public class PlayerSplat : MonoBehaviour
         // L'alerte "bouge !" va avec le reste du retour visuel de touche.
         if (GetComponent<DangerWarning>() == null)
             gameObject.AddComponent<DangerWarning>();
+
+        // Points de vie + affichage en bas à gauche.
+        health = GetComponent<PlayerHealth>();
+        if (health == null)
+            health = gameObject.AddComponent<PlayerHealth>();
     }
 
     /// <summary>
@@ -101,7 +111,15 @@ public class PlayerSplat : MonoBehaviour
         if (Time.time < immuneUntil)
             return false;
 
+        // Déjà mort : plus rien ne compte (l'écran de fin est affiché).
+        if (health != null && health.IsDead)
+            return false;
+
         immuneUntil = Time.time + immunitySeconds;
+
+        // Chaque touche coûte des PV ; à 0 PV le GameStateManager affiche le GAME OVER.
+        if (health != null)
+            health.TakeDamage(damagePerHit);
         EnemyDirector.NotifyPlayerHit(enemyGraceSeconds);
 
         if (controller != null && knockbackForce > 0f)

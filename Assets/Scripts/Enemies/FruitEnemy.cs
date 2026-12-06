@@ -893,7 +893,17 @@ public class FruitEnemy : MonoBehaviour, IShootable
     {
         Vector3 d = player.Center - BodyCenter;
         float flat = new Vector3(d.x, 0f, d.z).magnitude;
-        return flat < hitRadius + PlayerRadius && Mathf.Abs(d.y) < 1.6f;
+        if (flat >= hitRadius + PlayerRadius)
+            return false;
+
+        // Hauteur : on compare les plages verticales du joueur et du fruit (et non les centres), sinon les
+        // grands fruits (carotte, banane...) dont le collider est centré très haut ne touchent jamais le joueur.
+        if (col == null || player.Character == null)
+            return Mathf.Abs(d.y) < 1.6f;
+
+        Bounds fruit = col.bounds;
+        Bounds body = player.Character.bounds;
+        return body.min.y < fruit.max.y && body.max.y > fruit.min.y;
     }
 
     string CleanName()

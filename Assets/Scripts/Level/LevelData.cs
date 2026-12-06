@@ -11,4 +11,8 @@ public class LevelData : ScriptableObject
 
     [Header("Environment")]
     public GameObject arenaPrefab;
+
+    [Header("Victoire")]
+    [Tooltip("Score à atteindre à la fin de la musique pour gagner (0 = aucune exigence).")]
+    public int requiredScore = 0;
 }

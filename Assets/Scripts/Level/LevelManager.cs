@@ -59,6 +59,9 @@ public class LevelManager : MonoBehaviour
         // Load rhythm system
         RhythmManager.Instance.LoadLevel(level);
 
+        // Règles de victoire / défaite (PV du joueur, fin de musique, score requis)
+        GameStateManager.Create(level);
+
         Debug.Log("Loaded level: " + level.levelName);
     }
 }
