@@ -197,7 +197,11 @@ public class PlayerController : MonoBehaviour
                 isFinishing = true;
                 finishTimer = finishDuration;
 
-                Destroy(hit.collider.gameObject);
+                IShootable target = hit.collider.GetComponentInParent<IShootable>();
+                if (target != null)
+                    target.OnShot(hit.point, ray.direction);
+                else
+                    Destroy(hit.collider.gameObject);
             }
         }
     }
