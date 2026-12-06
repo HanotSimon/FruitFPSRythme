@@ -37,8 +37,7 @@ AnimatorState:
   m_Name: SkeletonCactus|RunSideAttack
   m_Speed: 1
   m_CycleOffset: 0
-  m_Transitions:
-  - {fileID: 992121762612645359}
+  m_Transitions: []
   m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
@@ -289,8 +288,7 @@ AnimatorState:
   m_Name: SkeletonCactus|WinnerDance
   m_Speed: 1
   m_CycleOffset: 0
-  m_Transitions:
-  - {fileID: -7393113760102077063}
+  m_Transitions: []
   m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
@@ -339,8 +337,7 @@ AnimatorState:
   m_Name: SkeletonCactus|Sit
   m_Speed: 1
   m_CycleOffset: 0
-  m_Transitions:
-  - {fileID: -4129724184977136839}
+  m_Transitions: []
   m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
@@ -492,8 +489,7 @@ AnimatorState:
   m_Name: SkeletonCactus|Fall
   m_Speed: 1
   m_CycleOffset: 0
-  m_Transitions:
-  - {fileID: -1985176512608554522}
+  m_Transitions: []
   m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
@@ -574,8 +570,7 @@ AnimatorState:
   m_Name: CarrotRig|LegsDance
   m_Speed: 1
   m_CycleOffset: 0
-  m_Transitions:
-  - {fileID: 7025944122699751865}
+  m_Transitions: []
   m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
@@ -629,8 +624,7 @@ AnimatorState:
   m_Name: SkeletonCactus|Walk
   m_Speed: 1
   m_CycleOffset: 0
-  m_Transitions:
-  - {fileID: 1193493252167181858}
+  m_Transitions: []
   m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
@@ -706,8 +700,7 @@ AnimatorState:
   m_Name: SkeletonCactus|Run
   m_Speed: 1
   m_CycleOffset: 0
-  m_Transitions:
-  - {fileID: -6391276675779473008}
+  m_Transitions: []
   m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0

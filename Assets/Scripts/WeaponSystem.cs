@@ -48,7 +48,18 @@ public class WeaponSystem : MonoBehaviour
                 audioSource.PlayOneShot(killSound);
             }
 
-            Destroy(hit.collider.gameObject);
+            IShootable target = hit.collider.GetComponentInParent<IShootable>();
+            if (target != null)
+            {
+                target.OnShot(hit.point, ray.direction);
+
+                if (camShake != null)
+                    StartCoroutine(camShake.Shake(0.07f, 0.02f));
+            }
+            else
+            {
+                Destroy(hit.collider.gameObject);
+            }
         }
         else
         {
