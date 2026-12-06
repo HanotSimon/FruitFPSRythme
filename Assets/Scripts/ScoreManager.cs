@@ -66,13 +66,7 @@ public class ScoreManager : MonoBehaviour
     {
         if (scoreText == null) return;
 
-        scoreText.alignment = TextAlignmentOptions.TopRight;
-        scoreText.fontStyle = FontStyles.Bold;
-        scoreText.fontSize = 48f;
-        scoreText.enableWordWrapping = false;
-        scoreText.outlineWidth = 0.2f;
-        scoreText.outlineColor = new Color32(0, 0, 0, 255);
-        scoreText.raycastTarget = false;
+        // L'apparence (police, taille, contour, alignement) est définie dans la scène.
         scoreRect = scoreText.rectTransform;
     }
 
