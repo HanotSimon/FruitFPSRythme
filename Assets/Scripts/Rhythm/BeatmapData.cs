@@ -6,8 +6,10 @@ public class BeatmapData : ScriptableObject
 {
     public AudioClip musicClip;
 
+    [Tooltip("Fichier .txt de labels (début\\tfin\\tlabel), importé comme TextAsset.")]
+    public TextAsset labels;
+
     [Header("Timing")]
-    public float bpm = 120f;
     public float musicOffset = 0f;
 
     [Header("Windows")]
@@ -29,7 +31,4 @@ public class BeatEvent
 {
     public float time;
     public BeatAction action;
-
-    [HideInInspector]
-    public bool hit;
 }

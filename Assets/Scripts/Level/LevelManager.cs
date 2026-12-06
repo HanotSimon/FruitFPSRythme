@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class LevelManager : MonoBehaviour
@@ -20,12 +21,15 @@ public class LevelManager : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+        Keyboard kb = Keyboard.current;
+        if (kb == null) return;
+
+        if (kb.digit1Key.wasPressedThisFrame)
         {
             ReloadWithLevel(level1);
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha2))
+        if (kb.digit2Key.wasPressedThisFrame)
         {
             ReloadWithLevel(level2);
         }

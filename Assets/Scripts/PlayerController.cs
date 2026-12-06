@@ -1,7 +1,12 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 public class PlayerController : MonoBehaviour
 {
+    // Ancien Input.GetAxis("Mouse X") renvoyait ~0.1 x le delta souris brut.
+    private const float MouseDeltaScale = 0.1f;
+
     public float moveSpeed = 5f;
     public float mouseSensitivity = 2f;
     public Transform cameraTransform;
@@ -56,7 +61,7 @@ public class PlayerController : MonoBehaviour
 
         ApplyBoost();
 
-        if (Input.GetMouseButtonDown(0))
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             weapon.Shoot();
         }
@@ -88,17 +93,28 @@ public class PlayerController : MonoBehaviour
 
     void Move()
     {
-        float x = Input.GetAxis("Horizontal");
-        float z = Input.GetAxis("Vertical");
+        Keyboard kb = Keyboard.current;
+        if (kb == null) return;
+
+        float x = (Pressed(kb.dKey) || Pressed(kb.rightArrowKey) ? 1f : 0f)
+                - (Pressed(kb.aKey) || Pressed(kb.leftArrowKey) ? 1f : 0f);
+        float z = (Pressed(kb.wKey) || Pressed(kb.upArrowKey) ? 1f : 0f)
+                - (Pressed(kb.sKey) || Pressed(kb.downArrowKey) ? 1f : 0f);
 
         Vector3 move = transform.right * x + transform.forward * z;
         controller.Move(move * moveSpeed * Time.deltaTime);
     }
 
+    static bool Pressed(KeyControl key)
+    {
+        return key != null && key.isPressed;
+    }
+
     void Look()
     {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        Vector2 delta = Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
+        float mouseX = delta.x * MouseDeltaScale * mouseSensitivity;
+        float mouseY = delta.y * MouseDeltaScale * mouseSensitivity;
 
         xRotation -= mouseY;
         xRotation = Mathf.Clamp(xRotation, -90f, 90f);
@@ -109,7 +125,7 @@ public class PlayerController : MonoBehaviour
 
     void Jump()
     {
-        if (controller.isGrounded && Input.GetKeyDown(KeyCode.Space))
+        if (controller.isGrounded && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             velocity.y = Mathf.Sqrt(jumpForce * -2f * gravity);
         }
@@ -129,7 +145,7 @@ public class PlayerController : MonoBehaviour
 
     void Dash()
     {
-        if (Input.GetKeyDown(KeyCode.LeftShift)
+        if (Keyboard.current != null && Keyboard.current.leftShiftKey.wasPressedThisFrame
             && Time.time > lastDashTime + dashCooldown
             && !isDashing)
         {
@@ -165,7 +181,7 @@ public class PlayerController : MonoBehaviour
 
     void Finisher()
     {
-        if (Input.GetKeyDown(KeyCode.E) && !isFinishing)
+        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame && !isFinishing)
         {
             BeatResult beatResult = RhythmManager.Instance.TryHit(BeatAction.Finisher);
 
