@@ -1,15 +1,16 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using UnityEngine;
 
 public static class BeatmapImporter
 {
-    public static List<BeatEvent> ImportLabels(string path)
+    // Parse un fichier de labels (format Audacity : début, fin, label, séparés par des tabulations).
+    public static List<BeatEvent> ImportLabels(string text)
     {
         List<BeatEvent> beats = new List<BeatEvent>();
 
-        string[] lines = File.ReadAllLines(path);
+        string[] lines = text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
 
         foreach (string line in lines)
         {
@@ -23,7 +24,7 @@ public static class BeatmapImporter
 
             string label = parts[2].Trim();
 
-            if (!System.Enum.TryParse(label, true, out BeatAction action))
+            if (!Enum.TryParse(label, true, out BeatAction action))
                 continue;
 
             beats.Add(new BeatEvent

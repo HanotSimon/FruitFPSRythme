@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using UnityEngine;
 using System.Collections;
 
@@ -17,13 +16,15 @@ public class RhythmManager : MonoBehaviour
 
     public Action<BeatEvent> OnBeatReached;
 
+    // Index du prochain beat à juger (ni touché, ni expiré).
     public int nextBeatIndex;
+
+    // Index du prochain beat à annoncer via OnBeatReached.
+    private int nextReachedIndex;
 
     public BeatEvent currentBeat;
 
     public bool beatActive;
-
-    private double gameplayStartTime;
 
     private void Awake()
     {
@@ -35,7 +36,12 @@ public class RhythmManager : MonoBehaviour
     {
         beatmap = level.beatmap;
 
-        LoadTxtIntoBeatmap();
+        LoadLabelsIntoBeatmap();
+
+        nextBeatIndex = 0;
+        nextReachedIndex = 0;
+        currentBeat = null;
+        beatActive = false;
 
         audioSource.clip = level.beatmap.musicClip;
 
@@ -50,26 +56,34 @@ public class RhythmManager : MonoBehaviour
 
     private void Update()
     {
-        double currentTime = GetSongTime();
-
-        if (nextBeatIndex >= beatmap.beatEvents.Count)
+        if (beatmap == null || beatmap.beatEvents == null)
             return;
 
-        BeatEvent beat = beatmap.beatEvents[nextBeatIndex];
+        double currentTime = GetSongTime();
+        var events = beatmap.beatEvents;
 
-        if (currentTime >= beat.time)
+        // Annonce des beats atteints (indépendant du hit du joueur).
+        while (nextReachedIndex < events.Count && currentTime >= events[nextReachedIndex].time)
         {
-            currentBeat = beat;
+            currentBeat = events[nextReachedIndex];
             beatActive = true;
 
-            OnBeatReached?.Invoke(beat);
-            nextBeatIndex++;
+            OnBeatReached?.Invoke(currentBeat);
+            nextReachedIndex++;
         }
 
-        if (beatActive && currentTime > currentBeat.time + beatmap.goodWindow)
+        if (beatActive && currentBeat != null && currentTime > currentBeat.time + beatmap.goodWindow)
         {
             beatActive = false;
             currentBeat = null;
+        }
+
+        // Un beat dont la fenêtre "good" est dépassée sans hit est un raté :
+        // on passe au suivant pour que les hits suivants soient jugés contre lui.
+        while (nextBeatIndex < events.Count && currentTime > events[nextBeatIndex].time + beatmap.goodWindow)
+        {
+            nextBeatIndex++;
+            UIFeedback.Instance.ShowFeedback(BeatResult.Miss);
         }
     }
 
@@ -109,21 +123,21 @@ public class RhythmManager : MonoBehaviour
 
         if (diff <= beatmap.perfectWindow)
         {
-            UIFeedback.Instance.ShowFeedback(BeatResult.Perfect);
+            UIFeedback.Instance.ShowFeedback(BeatResult.Perfect, 100);
             BeatmapRenderer.Instance.OnPlayerHit((float)beatmap.goodWindow);
             ScoreManager.Instance.AddScore(100);
             nextBeatIndex++;
             return BeatResult.Perfect;
         }
 
-        UIFeedback.Instance.ShowFeedback(BeatResult.Good);
+        UIFeedback.Instance.ShowFeedback(BeatResult.Good, 50);
         BeatmapRenderer.Instance.OnPlayerHit((float)beatmap.goodWindow);
         ScoreManager.Instance.AddScore(50);
         nextBeatIndex++;
         return BeatResult.Good;
     }
 
-    void LoadTxtIntoBeatmap()
+    void LoadLabelsIntoBeatmap()
     {
         if (beatmap == null)
         {
@@ -131,21 +145,15 @@ public class RhythmManager : MonoBehaviour
             return;
         }
 
-        Debug.Log("Loading beatmap: " + beatmap.name);
-
-        string path = Application.dataPath +
-            "/ScriptableObjects/Beatmaps/" +
-            beatmap.name + ".txt";
-
-        if (!File.Exists(path))
+        if (beatmap.labels == null)
         {
-            Debug.LogError("TXT not found: " + path);
+            Debug.LogError("No labels TextAsset assigned on beatmap: " + beatmap.name);
             return;
         }
 
-        beatmap.beatEvents = BeatmapImporter.ImportLabels(path);
+        beatmap.beatEvents = BeatmapImporter.ImportLabels(beatmap.labels.text);
 
-        Debug.Log("Beatmap loaded: " + beatmap.beatEvents.Count + " beats");
+        Debug.Log("Beatmap loaded: " + beatmap.name + " (" + beatmap.beatEvents.Count + " beats)");
     }
 }
 
