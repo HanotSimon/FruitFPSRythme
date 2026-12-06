@@ -15,3 +15,4 @@ MonoBehaviour:
   levelName: Niveau 1
   beatmap: {fileID: 11400000, guid: 9b4b92329baf3e7a6891aac26429813a, type: 2}
   arenaPrefab: {fileID: 9005263919426434796, guid: 5e58e70a6378e6a49b8a490ee2efe858, type: 3}
+  requiredScore: 18000

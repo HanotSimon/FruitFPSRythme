@@ -92,6 +92,26 @@ public class RhythmManager : MonoBehaviour
         return AudioSettings.dspTime - songStartDSPTime + beatmap.musicOffset;
     }
 
+    /// <summary>True quand la musique a été jouée jusqu'au bout.</summary>
+    public bool SongFinished
+    {
+        get
+        {
+            if (beatmap == null || beatmap.musicClip == null)
+                return false;
+
+            return GetSongTime() >= beatmap.musicClip.length;
+        }
+    }
+
+    /// <summary>Arrête le jugement des beats (fin de partie : plus de "Miss" ni de hits).</summary>
+    public void StopJudging()
+    {
+        enabled = false;
+        beatActive = false;
+        currentBeat = null;
+    }
+
     private IEnumerator StartAudioWithOffset()
     {
         yield return new WaitUntil(() => AudioSettings.dspTime >= songStartDSPTime);

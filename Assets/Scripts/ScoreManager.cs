@@ -10,6 +10,7 @@ public class ScoreManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI scoreText;
 
     private int score = 0;
+    private int targetScore = 0;
     private float displayedScore = 0f;
     private RectTransform scoreRect;
     private Coroutine popRoutine;
@@ -60,6 +61,13 @@ public class ScoreManager : MonoBehaviour
         return score;
     }
 
+    // Score à atteindre pour gagner (affiché à côté du score, 0 = masqué).
+    public void SetTarget(int target)
+    {
+        targetScore = Mathf.Max(0, target);
+        UpdateScoreText(Mathf.RoundToInt(displayedScore));
+    }
+
     // ---------- UI ----------
 
     void SetupUI()
@@ -75,6 +83,9 @@ public class ScoreManager : MonoBehaviour
         if (scoreText == null) return;
 
         string formatted = shown.ToString("N0", CultureInfo.InvariantCulture);
+        if (targetScore > 0)
+            formatted += "<size=55%> / " + targetScore.ToString("N0", CultureInfo.InvariantCulture) + "</size>";
+
         string text = "<size=55%>SCORE</size>\n" + formatted;
 
         if (scoreText.text != text)
