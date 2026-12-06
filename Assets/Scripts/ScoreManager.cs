@@ -1,5 +1,7 @@
-using UnityEngine;
+using System.Collections;
+using System.Globalization;
 using TMPro;
+using UnityEngine;
 
 public class ScoreManager : MonoBehaviour
 {
@@ -8,6 +10,9 @@ public class ScoreManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI scoreText;
 
     private int score = 0;
+    private float displayedScore = 0f;
+    private RectTransform scoreRect;
+    private Coroutine popRoutine;
 
     private void Awake()
     {
@@ -16,19 +21,38 @@ public class ScoreManager : MonoBehaviour
 
     private void Start()
     {
-        UpdateUI();
+        SetupUI();
+        UpdateScoreText(0);
+    }
+
+    private void Update()
+    {
+        // Compteur qui "défile" vers le score réel
+        displayedScore = Mathf.Lerp(displayedScore, score, 1f - Mathf.Exp(-12f * Time.deltaTime));
+
+        int shown = Mathf.RoundToInt(displayedScore);
+        if (Mathf.Abs(score - displayedScore) < 0.5f)
+            shown = score;
+
+        UpdateScoreText(shown);
     }
 
     public void AddScore(int points)
     {
         score += points;
-        UpdateUI();
+
+        if (scoreRect != null)
+        {
+            if (popRoutine != null) StopCoroutine(popRoutine);
+            popRoutine = StartCoroutine(PopRoutine());
+        }
     }
 
     public void ResetScore()
     {
         score = 0;
-        UpdateUI();
+        displayedScore = 0f;
+        UpdateScoreText(0);
     }
 
     public int GetScore()
@@ -36,9 +60,42 @@ public class ScoreManager : MonoBehaviour
         return score;
     }
 
-    private void UpdateUI()
+    // ---------- UI ----------
+
+    void SetupUI()
     {
-        if (scoreText != null)
-            scoreText.text = "Score : " + score;
+        if (scoreText == null) return;
+
+        // L'apparence (police, taille, contour, alignement) est définie dans la scène.
+        scoreRect = scoreText.rectTransform;
+    }
+
+    void UpdateScoreText(int shown)
+    {
+        if (scoreText == null) return;
+
+        string formatted = shown.ToString("N0", CultureInfo.InvariantCulture);
+        string text = "<size=55%>SCORE</size>\n" + formatted;
+
+        if (scoreText.text != text)
+            scoreText.text = text;
+    }
+
+    IEnumerator PopRoutine()
+    {
+        const float duration = 0.15f;
+        const float peak = 1.15f;
+        float t = 0f;
+
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / duration);
+            float scale = Mathf.Lerp(peak, 1f, 1f - (1f - k) * (1f - k));
+            scoreRect.localScale = Vector3.one * scale;
+            yield return null;
+        }
+
+        scoreRect.localScale = Vector3.one;
     }
 }
