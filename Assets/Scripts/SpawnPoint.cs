@@ -10,6 +10,9 @@ public class SpawnPoint : MonoBehaviour
 
     public float spawnRadius = 2f;
 
+    [Tooltip("Nombre max d'ennemis vivants issus de ce point (évite que ça déborde).")]
+    public int maxAlive = 3;
+
     void Start()
     {
         InvokeRepeating(nameof(Spawn), Random.Range(0f, 1f), spawnInterval);
@@ -20,18 +23,32 @@ public class SpawnPoint : MonoBehaviour
         if (fruitPrefabs == null || fruitPrefabs.Length == 0)
             return;
 
+        // Les ennemis sont des enfants du SpawnPoint : on compte ceux qui sont encore en vie.
+        if (transform.childCount >= maxAlive || EnemyDirector.Alive >= EnemyDirector.maxAliveEnemies)
+            return;
+
         GameObject fruit = fruitPrefabs[Random.Range(0, fruitPrefabs.Length)];
 
         Vector2 randomCircle = Random.insideUnitCircle * spawnRadius;
 
         Vector3 spawnPos = transform.position + new Vector3(randomCircle.x, 0f, randomCircle.y);
 
+        // Les ennemis marchent : on les pose sur le sol, et on ne fait rien apparaître dans le vide.
+        if (!Physics.Raycast(spawnPos + Vector3.up * 3f, Vector3.down, out RaycastHit ground, 40f, ~0, QueryTriggerInteraction.Ignore))
+            return;
+
+        spawnPos = ground.point + Vector3.up * 0.05f;
+
         Quaternion rotation = transform.rotation;
 
         if (randomRotation)
             rotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
 
-        Instantiate(fruit, spawnPos, rotation, transform);
+        GameObject instance = Instantiate(fruit, spawnPos, rotation, transform);
+
+        // Les prefabs de fruits n'ont pas besoin d'être modifiés : on leur donne leur cerveau ici.
+        if (instance.GetComponent<FruitEnemy>() == null)
+            instance.AddComponent<FruitEnemy>();
     }
 
     void OnDrawGizmosSelected()
