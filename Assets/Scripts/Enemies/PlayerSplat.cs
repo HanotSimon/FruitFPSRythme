@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -52,9 +51,7 @@ public class PlayerSplat : MonoBehaviour
     PlayerController controller;
     PlayerHealth health;
     CharacterController character;
-    CameraShake cameraShake;
     float immuneUntil;
-    bool shaking;
 
     static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
 
@@ -70,7 +67,7 @@ public class PlayerSplat : MonoBehaviour
         if (instance != null)
             return instance;
 
-        PlayerController player = FindFirstObjectByType<PlayerController>();
+        PlayerController player = PlayerController.Instance != null ? PlayerController.Instance : FindAnyObjectByType<PlayerController>();
         if (player == null)
             return null;
 
@@ -91,7 +88,6 @@ public class PlayerSplat : MonoBehaviour
         instance = this;
         controller = GetComponent<PlayerController>();
         character = GetComponent<CharacterController>();
-        cameraShake = GetComponentInChildren<CameraShake>();
 
         // L'alerte "bouge !" va avec le reste du retour visuel de touche.
         if (GetComponent<DangerWarning>() == null)
@@ -104,11 +100,12 @@ public class PlayerSplat : MonoBehaviour
     }
 
     /// <summary>
-    /// Tente d'éclabousser le joueur. Renvoie false s'il est encore dans sa période d'immunité.
+    /// Tente d'éclabousser le joueur. Renvoie false s'il est encore dans sa période d'immunité,
+    /// ou intouchable (en plein dash ou finisher).
     /// </summary>
     public bool TrySplat(Vector3 sourcePosition, Color color)
     {
-        if (Time.time < immuneUntil)
+        if (Time.time < immuneUntil || (controller != null && controller.IsUntouchable))
             return false;
 
         // Déjà mort : plus rien ne compte (l'écran de fin est affiché).
@@ -132,21 +129,14 @@ public class PlayerSplat : MonoBehaviour
             controller.LaunchHorizontal(away.normalized, knockbackForce, knockbackDamping);
         }
 
-        if (cameraShake != null && !shaking)
-            StartCoroutine(ShakeRoutine());
+        Fx.Shake(0.55f, 0.18f);
+        Sfx.Play(SoundId.Hurt);
 
         if (scorePenalty > 0 && ScoreManager.Instance != null)
             ScoreManager.Instance.AddScore(-scorePenalty);
 
         SpawnScreenSplat(color);
         return true;
-    }
-
-    IEnumerator ShakeRoutine()
-    {
-        shaking = true;
-        yield return cameraShake.Shake(0.18f, 0.06f);
-        shaking = false;
     }
 
     // ---------- Écran ----------

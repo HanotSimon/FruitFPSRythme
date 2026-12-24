@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -7,6 +8,8 @@ using UnityEngine;
 public class EnemyProjectile : MonoBehaviour, IShootable
 {
     const float MaxLife = 7f;
+
+    static readonly List<EnemyProjectile> flying = new List<EnemyProjectile>();
 
     FruitEnemy owner;
     Vector3 direction;
@@ -40,6 +43,46 @@ public class EnemyProjectile : MonoBehaviour, IShootable
         p.color = color;
         p.baseScale = go.transform.localScale;
         return p;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        flying.Clear();
+    }
+
+    void OnEnable()
+    {
+        flying.Add(this);
+    }
+
+    void OnDisable()
+    {
+        flying.Remove(this);
+    }
+
+    /// <summary>Fait éclater en vol tous les projectiles d'une sphère (explosions, ondes).</summary>
+    public static void BurstInSphere(Vector3 center, float radius)
+    {
+        for (int i = flying.Count - 1; i >= 0; i--)
+        {
+            EnemyProjectile projectile = flying[i];
+            Vector3 away = projectile.transform.position - center;
+            if (away.sqrMagnitude <= radius * radius)
+                projectile.Burst(projectile.transform.position, away, 0.5f);
+        }
+    }
+
+    /// <summary>Même chose dans un cône (flammes, tronçonneuse).</summary>
+    public static void BurstInCone(Vector3 origin, Vector3 direction, float range, float halfAngle)
+    {
+        for (int i = flying.Count - 1; i >= 0; i--)
+        {
+            EnemyProjectile projectile = flying[i];
+            Vector3 to = projectile.transform.position - origin;
+            if (to.magnitude <= range && (to.sqrMagnitude < 1f || Vector3.Angle(direction, to) <= halfAngle))
+                projectile.Burst(projectile.transform.position, direction, 0.5f);
+        }
     }
 
     void Update()

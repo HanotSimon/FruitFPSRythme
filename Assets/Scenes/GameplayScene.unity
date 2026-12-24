@@ -710,12 +710,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RhythmManager
   beatmap: {fileID: 11400000, guid: 9b4b92329baf3e7a6891aac26429813a, type: 2}
-  timeBeforeStart: 5
+  timeBeforeStart: 3
+  holdPerfectShare: 0.8
+  holdGoodShare: 0.4
+  pulseFade: 3.5
   nextBeatIndex: 0
-  currentBeat:
-    time: 0
-    action: 0
-  beatActive: 0
 --- !u!4 &555411955
 Transform:
   m_ObjectHideFlags: 0
@@ -1141,6 +1140,10 @@ GameObject:
   - component: {fileID: 710781004}
   - component: {fileID: 710781003}
   - component: {fileID: 710781002}
+  - component: {fileID: 710781008}
+  - component: {fileID: 710781007}
+  - component: {fileID: 710781006}
+  - component: {fileID: 710781005}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1163,18 +1166,34 @@ MonoBehaviour:
   moveSpeed: 10
   mouseSensitivity: 3
   cameraTransform: {fileID: 330585546}
+  groundAcceleration: 130
+  airAcceleration: 60
   jumpForce: 1
   gravity: -9.81
-  dashCooldown: 0
+  coyoteTime: 0.12
+  jumpBuffer: 0.12
+  airJumpGoodHeight: 2.6
+  airJumpPerfectHeight: 4.6
+  dashCooldown: 1.2
+  dashCooldownGood: 0.35
+  beatIgnoresCooldown: 1
+  dashDuration: 0.25
+  dashSpeed: 30
+  dashPerfectBoost: 1.25
+  dashHitRadius: 1.3
+  dashKnockSpeed: 15
+  finishSpeed: 110
+  finishDuration: 0.35
+  finishRange: 100
+  finishAimAngle: 22
+  finishFreeDistance: 12
+  finishHop: 6.5
+  finishPerfectRadius: 9
+  fallDamage: 1
   weapon: {fileID: 1336073503}
   fruitLayer:
     serializedVersion: 2
     m_Bits: 64
-  dashDuration: 0.25
-  dashSpeed: 30
-  finishSpeed: 40
-  finishDuration: 0.5
-  finishRange: 100
 --- !u!143 &710781003
 CharacterController:
   m_ObjectHideFlags: 0
@@ -1218,6 +1237,79 @@ Transform:
   - {fileID: 1336073502}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &710781005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 710781001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c8bed51e5334534dbf385bf113a8016, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HoldAction
+  flameRange: 14
+  flameAngle: 20
+  sawRange: 5
+  sawAngle: 55
+  sawSpeedFactor: 1.4
+  hitInterval: 0.08
+  pointsInterval: 0.25
+--- !u!114 &710781006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 710781001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 891080ac4cdc95944a8370dfd61a0810, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KnifeThrower
+  cooldown: 0.8
+  cooldownPerfect: 0.35
+  speed: 62
+  radiusGood: 6
+  radiusPerfect: 9
+--- !u!114 &710781007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 710781001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b320cc3651eed3a41956df85bedfa0de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallDash
+  reach: 1.5
+  force: 24
+  forceGood: 32
+  forcePerfect: 42
+  damping: 2.2
+  lift: 5
+  liftPerfect: 8.5
+  cooldown: 0.7
+--- !u!114 &710781008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 710781001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a8830b2224a2b945bbf527a619f2062, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeedMeter
+  idleSpeed: 2
+  fullSpeed: 34
+  maxMultiplier: 3
+  riseTime: 0.12
+  fallTime: 1.4
 --- !u!1 &728471857
 GameObject:
   m_ObjectHideFlags: 0
@@ -1247,21 +1339,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aad0f36e9518a1d28839aebd6127bee9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BeatmapRenderer
-  beatShootPrefab: {fileID: 4247342042127049467, guid: be291a33cb799512ea2a2b82039ba067, type: 3}
-  beatDashPrefab: {fileID: 4247342042127049467, guid: 1b22211f879945943b5d02ef789d026a, type: 3}
-  beatFinisherPrefab: {fileID: 4247342042127049467, guid: 1a81b49e3176ade4793c981b095bf4a7, type: 3}
-  hitBurstPrefab: {fileID: 6148123942488149307, guid: 417d39d2d96be5345b82eae7a9d68ee4, type: 3}
+  targetRadius: 46
+  startRadius: 300
+  lateDepth: 14
+  circleWidth: 5
+  maxCircles: 6
+  focusByRank:
+  - 1
+  - 0.6
+  - 0.42
+  - 0.28
+  - 0.18
+  - 0.1
   container: {fileID: 1424834896}
-  hitLine: {fileID: 1660304975}
-  pixelsPerSecond: 400
-  spawnWindow: 2
-  goodWindowIndicator: {fileID: 1482530729}
-  perfectWindowIndicator: {fileID: 1082496764}
-  showTolerance: 0
-  farScale: 0.8
-  nearScale: 1.35
-  vanishDistance: 38
-  fadeLength: 45
 --- !u!4 &728471859
 Transform:
   m_ObjectHideFlags: 0
@@ -1334,14 +1424,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6160e17ebbc9e8f459ab49b85f6bee0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIFeedback
-  popupPrefab: {fileID: 7753776697513344177, guid: 7edd8eac3f46af847a48b97eef103ef4, type: 3}
-  perfectColor: {r: 0.9254902, g: 0.80784315, b: 0.5019608, a: 1}
-  goodColor: {r: 0.5882353, g: 0.80784315, b: 0.69803923, a: 1}
-  missColor: {r: 0.8392157, g: 0.50980395, b: 0.57254905, a: 1}
-  maxOffsetX: 170
-  minOffsetY: 70
-  maxOffsetY: 140
-  maxTilt: 8
+  place: {x: 520, y: 24}
+  lineHeight: 66
+  perfectSize: 74
+  goodSize: 50
+  missSize: 46
+  perfectTime: 0.75
+  otherTime: 0.55
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -1545,7 +1634,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1424834896
 RectTransform:
   m_ObjectHideFlags: 0

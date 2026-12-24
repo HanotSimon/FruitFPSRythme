@@ -22,12 +22,15 @@ public enum EnemyArchetype
 ///  - toucher le joueur ne fait que l'éclabousser (voir PlayerSplat), puis le fruit fait une danse de victoire
 ///    pendant laquelle il est sans défense
 ///  - après une charge ou un saut, l'ennemi est étourdi/vulnérable
+///
+/// Un fruit peut aussi être projeté (<see cref="Knock"/>) ou explosif (<see cref="MakeExplosive"/>).
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody))]
 public class FruitEnemy : MonoBehaviour, IShootable
 {
-    enum State { Spawning, Chasing, Windup, Attacking, Recovering, Dancing, Dead }
+    // Knocked = projeté (voir FruitBounce), Rising = il se remet debout.
+    enum State { Spawning, Chasing, Windup, Attacking, Recovering, Dancing, Knocked, Rising, Dead }
 
     [Header("Comportement")]
     [SerializeField] private EnemyArchetype archetype = EnemyArchetype.Auto;
@@ -115,6 +118,42 @@ public class FruitEnemy : MonoBehaviour, IShootable
     int currentAnimHash;
     bool loopCurrentAnim;
 
+    // Projection
+    FruitBounce bounce;
+    RigidbodyConstraints walkConstraints;
+    Vector3 lastSafeFeet;
+    bool hasSafeFeet;
+    Vector3 riseFrom;
+    Vector3 riseTo;
+    Quaternion riseFromRotation;
+    Quaternion riseToRotation;
+    float lastBowl = -10f;
+
+    // Explosion
+    ExplosiveFruit explosive;
+    ChainReaction.Chain chain;      // la réaction qui l'a touché (null = il est mort tout seul)
+    int chainDepth;
+
+    // Arrivée et danse
+    bool droppingIn;
+    Vector3 dropPoint;
+    Transform rig;
+    Vector3 rigPosition;
+    Quaternion rigRotation;
+    float lean;
+    float leanTarget;
+    float hopTime = 1f;
+    float lastBeatTime = -10f;
+
+    static int created;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        created = 0;
+        Killed = null;
+    }
+
     // ---------- Cycle de vie ----------
 
     void Awake()
@@ -123,6 +162,9 @@ public class FruitEnemy : MonoBehaviour, IShootable
         col = GetComponent<Collider>();
         animator = GetComponentInChildren<Animator>();
         baseScale = transform.localScale;
+        Number = ++created;
+        Size = FruitSpace.Size.Of(gameObject);
+        Skin = GetComponentInChildren<SkinnedMeshRenderer>();
 
         // L'ancien mouvement "Perlin" est remplacé par l'IA.
         FruitMovement legacy = GetComponent<FruitMovement>();
@@ -142,12 +184,26 @@ public class FruitEnemy : MonoBehaviour, IShootable
         rb.constraints = archetype == EnemyArchetype.Turret
             ? RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation
             : RigidbodyConstraints.FreezeRotation;
+        walkConstraints = rb.constraints;
+        // Deux fruits qui se chevauchent s'écartent doucement au lieu d'être éjectés.
+        rb.maxDepenetrationVelocity = 4f;
+
+        bounce = GetComponent<FruitBounce>();
+        if (bounce == null)
+            bounce = gameObject.AddComponent<FruitBounce>();
 
         if (animator != null)
         {
             animator.enabled = true;
             animator.applyRootMotion = false;
             rigPrefix = CleanName() + "Rig|";
+        }
+
+        rig = transform.Find(CleanName() + "Rig");
+        if (rig != null)
+        {
+            rigPosition = rig.localPosition;
+            rigRotation = rig.localRotation;
         }
 
         strafeSign = Random.value < 0.5f ? -1f : 1f;
@@ -159,18 +215,12 @@ public class FruitEnemy : MonoBehaviour, IShootable
 
     void Start()
     {
-        // Les ennemis ne bloquent ni le joueur ni les autres ennemis : ils se contournent par steering.
+        // Les ennemis ne bloquent pas le joueur. Entre eux ils se cognent, mais se contournent en marchant (Separation).
         if (col != null)
         {
             PlayerSplat player = PlayerSplat.Get();
             if (player != null && player.Character != null)
                 Physics.IgnoreCollision(col, player.Character);
-
-            foreach (FruitEnemy other in EnemyDirector.All)
-            {
-                if (other != this && other.col != null)
-                    Physics.IgnoreCollision(col, other.col);
-            }
         }
 
         if (RhythmManager.Instance != null)
@@ -190,11 +240,19 @@ public class FruitEnemy : MonoBehaviour, IShootable
 
     void OnBeat(BeatEvent beat)
     {
-        if (state == State.Dead || state == State.Spawning)
+        if (state == State.Dead || state == State.Spawning || IsTumbling)
             return;
 
         // Tout le monde "pulse" sur les beats : le niveau a l'air de danser avec la musique.
         pulse = Mathf.Max(pulse, state == State.Windup ? 0.4f : 1f);
+
+        // Et se balance, un coup à gauche, un coup à droite. Pas pendant une attaque : son annonce doit rester lisible.
+        if (state == State.Chasing || state == State.Recovering)
+        {
+            leanTarget = leanTarget > 0f ? -1f : leanTarget < 0f ? 1f : (Number % 2 == 0 ? 1f : -1f);
+            hopTime = 0f;
+            lastBeatTime = Time.time;
+        }
     }
 
     // ---------- Boucle principale ----------
@@ -204,9 +262,9 @@ public class FruitEnemy : MonoBehaviour, IShootable
         if (state == State.Dead)
             return;
 
-        if (transform.position.y < -60f)
+        if (transform.position.y < EnemyDirector.KillHeight)
         {
-            Despawn();
+            Kill(Vector3.down, KillCause.Fall);
             return;
         }
 
@@ -224,9 +282,12 @@ public class FruitEnemy : MonoBehaviour, IShootable
             case State.Attacking: UpdateAttacking(); break;
             case State.Recovering: UpdateRecovering(); break;
             case State.Dancing: UpdateDancing(); break;
+            case State.Knocked: controlHorizontal = false; break;       // la physique s'en occupe
+            case State.Rising: controlHorizontal = false; UpdateRising(); break;
         }
 
-        UpdateFacing(dt);
+        if (!IsTumbling)
+            UpdateFacing(dt);
         UpdateVisuals(dt);
         KeepAnimationLooping();
     }
@@ -236,7 +297,22 @@ public class FruitEnemy : MonoBehaviour, IShootable
         if (state == State.Dead)
             return;
 
+        if (IsTumbling)
+        {
+            grounded = false;
+            return;
+        }
+
         grounded = CheckGrounded();
+
+        if (grounded && state == State.Chasing)
+        {
+            lastSafeFeet = transform.position;
+            hasSafeFeet = true;
+        }
+
+        if (state == State.Attacking && archetype == EnemyArchetype.Charger)
+            Bowl();
 
         if (!controlHorizontal)
             return;
@@ -258,6 +334,8 @@ public class FruitEnemy : MonoBehaviour, IShootable
         {
             nextAttackTime = Time.time + spawnGrace + Random.Range(0f, 1f);
             pulse = 1.6f; // petit "splotch" à l'atterrissage
+            if (droppingIn)
+                LandingEffect();
             EnterState(State.Chasing);
         }
     }
@@ -458,7 +536,10 @@ public class FruitEnemy : MonoBehaviour, IShootable
             float traveled = FlatDelta(chargeStart).magnitude;
             float maxDistance = chargeSpeed * chargeMaxDuration;
 
-            if (stateTime > 0.35f && flatSpeed < chargeSpeed * 0.35f)
+            // Ralenti par un fruit qu'il vient de bousculer : ce n'est pas un mur.
+            bool bowling = Time.time - lastBowl < 0.35f;
+
+            if (stateTime > 0.35f && flatSpeed < chargeSpeed * 0.35f && !bowling)
             {
                 // Dans le mur ! Splotch comique.
                 pulse = 2f;
@@ -510,7 +591,7 @@ public class FruitEnemy : MonoBehaviour, IShootable
     /// <summary>Le fruit se moque du joueur qu'il vient de toucher. Il est alors sans défense.</summary>
     public void Taunt()
     {
-        if (state == State.Dead || state == State.Spawning)
+        if (state == State.Dead || state == State.Spawning || IsTumbling)
             return;
 
         ClearTelegraph();
@@ -574,6 +655,7 @@ public class FruitEnemy : MonoBehaviour, IShootable
         JuiceFx.Puff(p + Vector3.up * 0.05f, Color.Lerp(juiceColor, Color.white, 0.4f), 0.5f, slamRadius * 2f, 0.28f, true);
         JuiceFx.GroundSplat(p + Vector3.up * 0.5f, juiceColor, slamRadius * 0.8f);
         pulse = 2f;
+        ShakeNeighbours(p);
 
         PlayerSplat player = PlayerSplat.Get();
         if (player == null)
@@ -647,36 +729,292 @@ public class FruitEnemy : MonoBehaviour, IShootable
 
     // ---------- Mort ----------
 
+    /// <summary>Un fruit vient de mourir (le fruit, la cause). Lancé une seule fois par fruit.</summary>
+    public static event System.Action<FruitEnemy, KillCause> Killed;
+
+    public bool IsAlive => state != State.Dead;
+    public bool IsExplosive => explosive != null;
+
     public void OnShot(Vector3 point, Vector3 direction)
     {
-        Kill(direction);
+        Kill(direction, KillCause.Shot);
     }
 
-    public void Kill(Vector3 direction)
+    /// <summary>Tue le fruit. S'il est explosif, il gonfle un court instant puis explose.</summary>
+    public void Kill(Vector3 direction, KillCause cause)
     {
         if (state == State.Dead)
             return;
 
-        state = State.Dead;
+        EnterState(State.Dead);
         ClearTelegraph();
-        EnemyDirector.Unregister(this);
+        EnemyDirector.CountDeath(this);
 
-        Vector3 center = BodyCenter;
-        float size = col != null ? Mathf.Clamp(col.bounds.size.y / 1.4f, 0.7f, 1.8f) : 1f;
-        JuiceFx.Burst(center, direction, juiceColor, fleshColor, size);
+        if (bounce.Active)
+            bounce.End();
+
+        // Le corps ne gêne plus personne : ni les tirs, ni les autres fruits.
+        if (col != null)
+            col.enabled = false;
+        if (!rb.isKinematic)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+        rb.isKinematic = true;
+
+        Killed?.Invoke(this, cause);
 
         if (splatClip != null)
-            AudioSource.PlayClipAtPoint(splatClip, center);
+            AudioSource.PlayClipAtPoint(splatClip, Center);
 
-        Destroy(gameObject);
+        if (IsExplosive && cause != KillCause.Fall)
+        {
+            ChainReaction.Ignite(this, explosive, chain, chainDepth);
+            return;
+        }
+
+        // Selon la cause, le corps disparaît tout de suite ou laisse des restes (fruit grillé).
+        FruitDeath.Play(this, direction, cause);
     }
 
-    void Despawn()
+    /// <summary>Touché par l'explosion d'un autre fruit : il rejoint sa réaction en chaîne.</summary>
+    public void KillInChain(Vector3 direction, ChainReaction.Chain reaction, int depth)
     {
-        state = State.Dead;
+        chain = reaction;
+        chainDepth = depth;
+        Kill(direction, KillCause.FruitExplosion);
+    }
+
+    // ---------- Fruit explosif ----------
+
+    /// <summary>Transforme ce fruit en fruit explosif : lueur, mèche et cercle au sol.</summary>
+    public void MakeExplosive()
+    {
+        if (explosive == null && IsAlive)
+        {
+            explosive = gameObject.AddComponent<ExplosiveFruit>();
+            explosive.Setup(this);
+        }
+    }
+
+    // ---------- Projection ----------
+
+    /// <summary>Projeté ou en train de se relever : il ne fait rien d'autre.</summary>
+    public bool IsTumbling => state == State.Knocked || state == State.Rising;
+    public bool IsKnocked => state == State.Knocked;
+
+    /// <summary>Projette le fruit : il s'envole, rebondit sur les murs et sur les autres fruits.</summary>
+    public void Knock(Vector3 velocity)
+    {
+        if (state == State.Dead)
+            return;
+
         ClearTelegraph();
-        EnemyDirector.Unregister(this);
-        Destroy(gameObject);
+        EnemyDirector.EndAttack(this);
+        droppingIn = false;
+        windupProgress = 0f;
+        pulse = 0f;
+        ApplyScale(0f);
+        ResetDance();
+
+        EnterState(State.Knocked);
+        currentAnimHash = 0;
+        Play("Fall", true, 1.7f);
+        bounce.Begin(velocity);
+    }
+
+    /// <summary>Fait sautiller un fruit posé au sol, sans l'interrompre (onde d'un sauteur voisin).</summary>
+    public void Bump(float upSpeed)
+    {
+        if (!grounded || rb.isKinematic || state == State.Attacking || state == State.Windup || state == State.Dead)
+            return;
+
+        Vector3 v = rb.linearVelocity;
+        rb.linearVelocity = new Vector3(v.x, upSpeed, v.z);
+        pulse = Mathf.Max(pulse, 1.3f);
+    }
+
+    /// <summary>Il s'est calmé : il se remet debout là où il est. Faux s'il n'y a pas la place.</summary>
+    public bool TryStandUp(bool force)
+    {
+        if (state != State.Knocked)
+            return false;
+
+        Vector3 feet;
+        if (FruitSpace.FindStand(Center, Size, out Vector3 ground))
+            feet = ground + Vector3.up * (Size.footGap + 0.03f);
+        else if (force && hasSafeFeet)
+            feet = lastSafeFeet;
+        else
+            return false;
+
+        bounce.End();
+        rb.constraints = walkConstraints;
+        rb.isKinematic = true;
+
+        // On garde la direction dans laquelle il est tombé, à plat.
+        Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        if (forward.sqrMagnitude < 0.05f)
+            forward = Vector3.ProjectOnPlane(-transform.up, Vector3.up);
+        if (forward.sqrMagnitude < 0.001f)
+            forward = Vector3.forward;
+
+        facing = forward.normalized;
+        riseFrom = transform.position;
+        riseTo = feet;
+        riseFromRotation = transform.rotation;
+        riseToRotation = Quaternion.LookRotation(facing, Vector3.up) * Quaternion.Euler(0f, modelYawOffset, 0f);
+
+        EnterState(State.Rising);
+        Play("Idle");
+        return true;
+    }
+
+    void UpdateRising()
+    {
+        float k = Mathf.Clamp01(stateTime / Mathf.Max(0.05f, FruitTuning.Instance.standUpTime));
+        float eased = EaseOutBack(k);
+
+        // Petit bond de culbuto : il décolle un peu en se redressant.
+        Vector3 position = Vector3.Lerp(riseFrom, riseTo, Mathf.SmoothStep(0f, 1f, k)) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.6f);
+        transform.SetPositionAndRotation(position, Quaternion.SlerpUnclamped(riseFromRotation, riseToRotation, eased));
+
+        if (k < 1f)
+            return;
+
+        transform.SetPositionAndRotation(riseTo, riseToRotation);
+        rb.isKinematic = false;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        pulse = 1.4f;
+        nextAttackTime = Time.time + Random.Range(cooldownMin, cooldownMax);
+        EnterState(State.Chasing);
+    }
+
+    // Un fonceur envoie valser les fruits devant lui, juste avant de les toucher pour ne pas être freiné.
+    void Bowl()
+    {
+        for (int i = EnemyDirector.All.Count - 1; i >= 0; i--)
+        {
+            FruitEnemy other = EnemyDirector.All[i];
+            if (other == this || other.IsKnocked)
+                continue;
+
+            Vector3 to = FlatDelta(other.transform.position);
+            float reach = Radius + other.Radius;
+            float ahead = Vector3.Dot(to, lockedDirection);
+            Vector3 aside = to - lockedDirection * ahead;
+            if (ahead < 0f || ahead > reach + 0.7f || aside.magnitude > reach || Mathf.Abs(other.transform.position.y - transform.position.y) > 3f)
+                continue;
+
+            // Il part sur le côté où il se trouve : la route du fonceur reste libre.
+            Vector3 side = aside.sqrMagnitude > 0.01f ? aside.normalized : Vector3.Cross(Vector3.up, lockedDirection) * strafeSign;
+            other.Knock((lockedDirection + side * 0.55f).normalized * chargeSpeed + Vector3.up * 6f);
+
+            Vector3 contact = Center + lockedDirection * Radius;
+            Sfx.PlayAt(SoundId.Bounce, contact);
+            Fx.Sparks(contact, lockedDirection, GlowTint, 14, 9f);
+            lastBowl = Time.time;
+        }
+    }
+
+    // L'onde d'un sauteur fait sautiller les fruits autour, de moins en moins haut avec la distance.
+    void ShakeNeighbours(Vector3 center)
+    {
+        float reach = slamRadius * 3f;
+        foreach (FruitEnemy other in EnemyDirector.All)
+        {
+            if (other == this)
+                continue;
+
+            float distance = FlatDelta(other.transform.position).magnitude;
+            if (distance < reach && Mathf.Abs(other.transform.position.y - center.y) < 2f)
+                other.Bump(Mathf.Lerp(5f, 2f, distance / reach));
+        }
+    }
+
+    // ---------- Arrivée ----------
+
+    /// <summary>Entrée en scène : le fruit tombe du ciel, un anneau au sol montre où il va atterrir.</summary>
+    public void DropIn(Vector3 ground)
+    {
+        const float startSpeed = 7f;
+
+        droppingIn = true;
+        dropPoint = ground + Vector3.up * 0.06f;
+        rb.linearVelocity = Vector3.down * startSpeed;
+
+        float height = Mathf.Max(0.1f, transform.position.y - ground.y);
+        float g = Mathf.Max(1f, -Physics.gravity.y);
+        float fallTime = (Mathf.Sqrt(startSpeed * startSpeed + 2f * g * height) - startSpeed) / g;
+        Fx.Ring(dropPoint, Vector3.up, GlowTint, 4.2f, 0.8f, Mathf.Max(0.25f, fallTime));
+    }
+
+    void LandingEffect()
+    {
+        droppingIn = false;
+        Vector3 feet = transform.position + Vector3.up * 0.06f;
+        float near = NearPlayer(35f);
+
+        Fx.Ring(feet, Vector3.up, GlowTint, 0.8f, 4.5f, 0.35f);
+        JuiceFx.Puff(feet, Color.Lerp(juiceColor, Color.white, 0.5f), 1f, 5f, 0.25f, true);
+        Sfx.PlayAt(SoundId.Land, feet, 0.7f, 0.7f);
+        if (near > 0f)
+            Fx.Shake(0.18f * near, 0.15f);
+    }
+
+    /// <summary>1 tout près du joueur, 0 à « range » mètres et au-delà.</summary>
+    float NearPlayer(float range)
+    {
+        PlayerController player = PlayerController.Instance;
+        return player == null ? 0f : Mathf.Clamp01(1f - Vector3.Distance(player.transform.position, transform.position) / range);
+    }
+
+    // ---------- Corps ----------
+
+    /// <summary>Numéro d'ordre : départage deux fruits qui se cognent.</summary>
+    public int Number { get; private set; }
+    public Vector3 Center => BodyCenter;
+    public FruitSpace.Size Size { get; private set; }
+    /// <summary>Demi-largeur réelle, en mètres.</summary>
+    public float Radius => Size.radius;
+    public SkinnedMeshRenderer Skin { get; private set; }
+    public Animator Animator => animator;
+    public Rigidbody Body => rb;
+    public Collider Collider => col;
+    public Color Juice => juiceColor;
+    public Color Flesh => fleshColor;
+    /// <summary>Debout sur ses pieds, posé au sol.</summary>
+    public bool IsStanding => grounded && !IsTumbling && state != State.Dead;
+
+    /// <summary>La couleur du jus, assez vive pour les effets lumineux.</summary>
+    public Color GlowTint
+    {
+        get
+        {
+            Color.RGBToHSV(juiceColor, out float h, out float s, out float _);
+            return Color.HSVToRGB(h, Mathf.Max(0.55f, s), 1f);
+        }
+    }
+
+    /// <summary>Le corps, sous forme de capsule : un segment et un rayon.</summary>
+    public void GetBody(out Vector3 bottom, out Vector3 top, out float radius)
+    {
+        radius = Size.radius;
+        Vector3 center = BodyCenter;
+        Vector3 half = transform.up * Mathf.Max(0f, Size.height * 0.5f - radius);
+        bottom = center - half;
+        top = center + half;
+    }
+
+    /// <summary>Distance entre un point et la surface du corps (0 s'il est dedans).</summary>
+    public float DistanceTo(Vector3 point)
+    {
+        GetBody(out Vector3 bottom, out Vector3 top, out float radius);
+        Vector3 axis = top - bottom;
+        float t = axis.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector3.Dot(point - bottom, axis) / axis.sqrMagnitude) : 0f;
+        return Mathf.Max(0f, Vector3.Distance(point, bottom + axis * t) - radius);
     }
 
     // ---------- Visuels & animation ----------
@@ -706,10 +1044,47 @@ public class FruitEnemy : MonoBehaviour, IShootable
         else if (state == State.Dancing)
             squash += Mathf.Sin(Time.time * 14f) * 0.08f;
 
+        // Projeté, il garde sa forme : changer la taille du collider en plein choc le ferait trembler.
+        if (!IsTumbling)
+            ApplyScale(squash, spawnScale);
+    }
+
+    void ApplyScale(float squash, float size = 1f)
+    {
         transform.localScale = new Vector3(
             baseScale.x * (1f - squash * 0.5f),
             baseScale.y * (1f + squash),
-            baseScale.z * (1f - squash * 0.5f)) * spawnScale;
+            baseScale.z * (1f - squash * 0.5f)) * size;
+    }
+
+    // La danse ne bouge que le squelette, après l'animation : ni la physique ni les attaques ne sont touchées.
+    void LateUpdate()
+    {
+        if (rig == null || state == State.Dead || IsTumbling)
+            return;
+
+        bool dancing = (state == State.Chasing || state == State.Recovering) && Time.time - lastBeatTime < 1.6f;
+        lean = Mathf.Lerp(lean, dancing ? leanTarget : 0f, 1f - Mathf.Exp(-14f * Time.deltaTime));
+
+        const float hopDuration = 0.26f;
+        hopTime += Time.deltaTime;
+        float hop = dancing && hopTime < hopDuration ? Mathf.Sin(hopTime / hopDuration * Mathf.PI) : 0f;
+
+        // Rotation autour des pieds, dans le repère du fruit.
+        Quaternion tilt = Quaternion.Euler(0f, 0f, lean * FruitTuning.Instance.danceLean);
+        rig.localRotation = tilt * rigRotation;
+        rig.localPosition = tilt * rigPosition + Vector3.up * (hop * FruitTuning.Instance.danceHop / Mathf.Max(0.01f, baseScale.y));
+    }
+
+    void ResetDance()
+    {
+        lean = leanTarget = 0f;
+        hopTime = 1f;
+        if (rig != null)
+        {
+            rig.localPosition = rigPosition;
+            rig.localRotation = rigRotation;
+        }
     }
 
     static float EaseOutBack(float t)
@@ -769,7 +1144,13 @@ public class FruitEnemy : MonoBehaviour, IShootable
 
     Vector3 BodyCenter
     {
-        get { return col != null ? col.bounds.center : transform.position + Vector3.up; }
+        // Pas col.bounds : il est vide dès que le collider est coupé, à la mort du fruit.
+        get
+        {
+            return col is CapsuleCollider capsule
+                ? transform.TransformPoint(capsule.center)
+                : transform.position + transform.up * (Size.height * 0.5f);
+        }
     }
 
     Vector3 Muzzle()
@@ -801,7 +1182,6 @@ public class FruitEnemy : MonoBehaviour, IShootable
     Vector3 Separation()
     {
         Vector3 push = Vector3.zero;
-        const float radius = 1.8f;
 
         foreach (FruitEnemy other in EnemyDirector.All)
         {
@@ -811,6 +1191,8 @@ public class FruitEnemy : MonoBehaviour, IShootable
             Vector3 away = transform.position - other.transform.position;
             away.y = 0f;
             float d = away.magnitude;
+            // Ils s'écartent avant de se toucher : leurs largeurs réelles, plus une marge.
+            float radius = Radius + other.Radius + 1.2f;
             if (d < radius && d > 0.001f)
                 push += away / d * (1f - d / radius);
         }

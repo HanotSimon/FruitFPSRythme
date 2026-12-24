@@ -1,32 +1,26 @@
 using UnityEngine;
 using System.Collections;
 
+/// <summary>
+/// Secousse de caméra, à lancer en coroutine. Elle passe par <see cref="CameraRig"/>, comme toutes les autres :
+/// plusieurs secousses en même temps se mélangent au lieu de se battre pour la position de la caméra.
+/// </summary>
 public class CameraShake : MonoBehaviour
 {
-    private Vector3 restPosition;
+    const float FullMagnitude = 0.2f;       // amplitude (m) qui correspond à une secousse maximale
 
     void Awake()
     {
-        // Position de repos mémorisée une fois : plusieurs secousses qui se chevauchent
-        // ne peuvent plus décaler la caméra de façon permanente.
-        restPosition = transform.localPosition;
+        // Le composant peut aussi être posé à la main sur la caméra, pour régler ses valeurs dans l'inspecteur.
+        if (GetComponent<CameraRig>() == null)
+            gameObject.AddComponent<CameraRig>();
     }
 
+    /// <param name="duration">Secondes.</param>
+    /// <param name="magnitude">Amplitude, en mètres (0,06 = léger, 0,2 = énorme).</param>
     public IEnumerator Shake(float duration, float magnitude)
     {
-        float elapsed = 0f;
-
-        while (elapsed < duration)
-        {
-            float x = Random.Range(-1f, 1f) * magnitude;
-            float y = Random.Range(-1f, 1f) * magnitude;
-
-            transform.localPosition = restPosition + new Vector3(x, y, 0);
-
-            elapsed += Time.deltaTime;
-            yield return null;
-        }
-
-        transform.localPosition = restPosition;
+        Fx.Shake(Mathf.Sqrt(Mathf.Clamp01(magnitude / FullMagnitude)), duration);
+        yield return new WaitForSeconds(duration);
     }
 }

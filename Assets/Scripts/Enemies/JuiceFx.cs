@@ -3,14 +3,15 @@ using UnityEngine;
 /// <summary>
 /// Effets "jus" : explosion de fruit, éclaboussures sur le sol et les murs,
 /// petites formes colorées pour les télégraphes d'attaque.
-/// Tout est généré à partir de primitives (aucun asset à brancher).
+/// Tout est fait de primitives et du matériau GameAssets.solidMaterial (le même rendu dans l'éditeur et dans un build).
 /// </summary>
 public static class JuiceFx
 {
-    public enum Shape { Sphere, Cube }
+    public enum Shape { Sphere, Cube, Disc }
 
     static Mesh sphereMesh;
     static Mesh cubeMesh;
+    static Mesh discMesh;
     static Material baseMaterial;
     static JuiceFxRunner runner;
     static int fruitLayer = -2;
@@ -24,6 +25,7 @@ public static class JuiceFx
     {
         sphereMesh = null;
         cubeMesh = null;
+        discMesh = null;
         baseMaterial = null;
         runner = null;
         fruitLayer = -2;
@@ -54,6 +56,13 @@ public static class JuiceFx
         GetRunner().Burst(center, direction, juice, flesh, size);
     }
 
+    /// <summary>Jet de gouttes dans une direction (tronçonneuse, souffle d'une explosion).</summary>
+    /// <param name="spread">Ouverture : 0 = un trait, 1 = presque dans tous les sens.</param>
+    public static void Spray(Vector3 origin, Vector3 direction, Color color, int count, float speed, float spread)
+    {
+        GetRunner().Spray(origin, direction, color, count, speed, spread);
+    }
+
     /// <summary>Tache de jus collée sur une surface.</summary>
     public static void Splat(Vector3 point, Vector3 normal, Color color, float size)
     {
@@ -82,7 +91,7 @@ public static class JuiceFx
         go.transform.SetParent(parent, false);
         go.transform.localScale = scale;
 
-        go.AddComponent<MeshFilter>().sharedMesh = shape == Shape.Sphere ? sphereMesh : cubeMesh;
+        go.AddComponent<MeshFilter>().sharedMesh = shape == Shape.Sphere ? sphereMesh : shape == Shape.Cube ? cubeMesh : discMesh;
 
         MeshRenderer r = go.AddComponent<MeshRenderer>();
         r.sharedMaterial = baseMaterial;
@@ -125,26 +134,35 @@ public static class JuiceFx
 
     static void EnsureAssets()
     {
-        if (sphereMesh != null && cubeMesh != null && baseMaterial != null)
+        if (sphereMesh != null && cubeMesh != null && discMesh != null && baseMaterial != null)
             return;
 
-        GameObject sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        sphere.SetActive(false);
-        sphereMesh = sphere.GetComponent<MeshFilter>().sharedMesh;
-        Material source = sphere.GetComponent<MeshRenderer>().sharedMaterial;
-        Object.Destroy(sphere);
+        sphereMesh = PrimitiveMesh(PrimitiveType.Sphere, out Material source);
+        cubeMesh = PrimitiveMesh(PrimitiveType.Cube, out _);
+        discMesh = PrimitiveMesh(PrimitiveType.Cylinder, out _);
 
-        GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        cube.SetActive(false);
-        cubeMesh = cube.GetComponent<MeshFilter>().sharedMesh;
-        Object.Destroy(cube);
+        if (GameAssets.Instance != null && GameAssets.Instance.solidMaterial != null)
+        {
+            baseMaterial = GameAssets.Instance.solidMaterial;
+            return;
+        }
 
-        // Matériau de la pipeline en cours (URP Lit ici). Peu brillant : trop de brillance reflète
+        // Secours : matériau de la pipeline en cours (URP Lit ici). Peu brillant : trop de brillance reflète
         // le sol clair et délave les couleurs sombres (une aubergine virait au rose).
         baseMaterial = new Material(source);
         if (baseMaterial.HasProperty("_Smoothness"))
             baseMaterial.SetFloat("_Smoothness", 0.25f);
         if (baseMaterial.HasProperty("_Metallic"))
             baseMaterial.SetFloat("_Metallic", 0f);
+    }
+
+    static Mesh PrimitiveMesh(PrimitiveType type, out Material material)
+    {
+        GameObject go = GameObject.CreatePrimitive(type);
+        go.SetActive(false);
+        material = go.GetComponent<MeshRenderer>().sharedMaterial;
+        Mesh mesh = go.GetComponent<MeshFilter>().sharedMesh;
+        Object.Destroy(go);
+        return mesh;
     }
 }

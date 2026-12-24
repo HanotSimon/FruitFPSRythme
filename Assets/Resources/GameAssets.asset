@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d68badd0bdcc53b4ea553e8a461e4e02, type: 3}
+  m_Name: GameAssets
+  m_EditorClassIdentifier: Assembly-CSharp::GameAssets
+  levels:
+  - {fileID: 11400000, guid: c1130719a0122e745a34e93a3619885f, type: 2}
+  - {fileID: 11400000, guid: f13addf49c092e94f8f39d965094c761, type: 2}
+  catalog: {fileID: 11400000, guid: 46bfb6c2b46848a4aa01cc1c9d5da9c7, type: 2}
+  sounds: {fileID: 11400000, guid: 3d622067ba8cfe145b474cc0039b2f77, type: 2}
+  fruits:
+  - id: aubergine
+    displayName: Aubergine
+    prefab: {fileID: 5835967040561752410, guid: ebed69b60863349589b5f6f288e9a211, type: 3}
+    color: {r: 0.47843137, g: 0.24313726, b: 0.69803923, a: 1}
+  - id: avocat
+    displayName: Avocat
+    prefab: {fileID: 8470252822388938699, guid: efca66e91199d4ead8e7cb4a22fb0d4b, type: 3}
+    color: {r: 0.4627451, g: 0.65882355, b: 0.24313726, a: 1}
+  - id: banane
+    displayName: Banane
+    prefab: {fileID: 6612974337440326847, guid: a4a54d30e97ac40af84d8505fa63ef93, type: 3}
+    color: {r: 1, g: 0.8392157, b: 0.2, a: 1}
+  - id: cactus
+    displayName: Cactus
+    prefab: {fileID: 2488250621132503442, guid: fea189c55917140b59e7e75d439e0e49, type: 3}
+    color: {r: 0.18039216, g: 0.61960787, b: 0.32941177, a: 1}
+  - id: carotte
+    displayName: Carotte
+    prefab: {fileID: 5241839102500630312, guid: 0e1de6ee081d74a63bba08a065ff3ae2, type: 3}
+    color: {r: 1, g: 0.5176471, b: 0.14117648, a: 1}
+  - id: piment
+    displayName: Piment
+    prefab: {fileID: 1062315449802738638, guid: 1d2d680a5475d4ed9acf6f3f50d07041, type: 3}
+    color: {r: 0.9019608, g: 0.15686275, b: 0.15686275, a: 1}
+  - id: citron
+    displayName: Citron
+    prefab: {fileID: 6175763351671306538, guid: 5e7ca939531914c4482cd4dc59e3773c, type: 3}
+    color: {r: 0.9411765, g: 0.9411765, b: 0.27450982, a: 1}
+  - id: melon
+    displayName: Melon
+    prefab: {fileID: 1042833437846710127, guid: 38a3bd4689e3d4136bebbea13eaaddc9, type: 3}
+    color: {r: 0.36078432, g: 0.8039216, b: 0.3764706, a: 1}
+  menuMusic: {fileID: 8300000, guid: 05827892de2049246a03e162ad2dc083, type: 3}
+  floorMaterial: {fileID: 2100000, guid: 9b1f203819519b345b18a758b63e281c, type: 2}
+  blockMaterial: {fileID: 2100000, guid: f2bb8fbecc259684190012282f0d4836, type: 2}
+  skyMaterial: {fileID: 2100000, guid: 4da459a73842b8a47aed03a6af055bf3, type: 2}
+  solidMaterial: {fileID: 2100000, guid: ec9a3fbe2c2f60a48b8e896ca2c6a2fe, type: 2}
+  glowMaterial: {fileID: 2100000, guid: 56f7dd5a3cfc6224a8a4f331abd91e15, type: 2}

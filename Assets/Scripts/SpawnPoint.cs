@@ -1,7 +1,13 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-public class SpawnPoint : MonoBehaviour
+/// <summary>
+/// Un endroit où les fruits apparaissent. Selon la map, il suit son propre rythme (« spawnInterval ») ou celui de
+/// toute la map (voir <see cref="FruitSpawner"/>). Les règles communes sont dans <see cref="EnemyDirector"/>.
+/// </summary>
+public class SpawnPoint : MonoBehaviour, IMapConfigurable
 {
+    [Tooltip("Fruits possibles ici. Vide = ceux autorisés par la map.")]
     public GameObject[] fruitPrefabs;
 
     public float spawnInterval = 2f;
@@ -13,42 +19,116 @@ public class SpawnPoint : MonoBehaviour
     [Tooltip("Nombre max d'ennemis vivants issus de ce point (évite que ça déborde).")]
     public int maxAlive = 3;
 
-    void Start()
+    static readonly List<SpawnPoint> points = new List<SpawnPoint>();
+    readonly List<FruitEnemy> mine = new List<FruitEnemy>();
+    float timer;
+    int failures;
+
+    /// <summary>Tous les points actifs de la map.</summary>
+    public static IReadOnlyList<SpawnPoint> All => points;
+
+    /// <summary>Fruits encore en vie apparus ici.</summary>
+    public int AliveCount
     {
-        InvokeRepeating(nameof(Spawn), Random.Range(0f, 1f), spawnInterval);
+        get
+        {
+            for (int i = mine.Count - 1; i >= 0; i--)
+            {
+                if (mine[i] == null || !mine[i].IsAlive)
+                    mine.RemoveAt(i);
+            }
+
+            return mine.Count;
+        }
     }
 
-    void Spawn()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
     {
-        if (fruitPrefabs == null || fruitPrefabs.Length == 0)
+        points.Clear();
+    }
+
+    void OnEnable()
+    {
+        points.Add(this);
+        // Les points ne partent pas tous en même temps.
+        timer = Random.Range(0f, 1f);
+    }
+
+    void OnDisable()
+    {
+        points.Remove(this);
+    }
+
+    void Update()
+    {
+        if (FruitSpawner.Active || !EnemyDirector.CanSpawn)
             return;
 
-        // Les ennemis sont des enfants du SpawnPoint : on compte ceux qui sont encore en vie.
-        if (transform.childCount >= maxAlive || EnemyDirector.Alive >= EnemyDirector.maxAliveEnemies)
+        timer -= Time.deltaTime;
+        if (timer > 0f)
             return;
 
-        GameObject fruit = fruitPrefabs[Random.Range(0, fruitPrefabs.Length)];
+        timer = Mathf.Max(0.1f, spawnInterval);
+        TrySpawn();
+    }
 
-        Vector2 randomCircle = Random.insideUnitCircle * spawnRadius;
+    /// <summary>Fait apparaître un fruit ici. Faux s'il n'y a pas la place.</summary>
+    public bool TrySpawn()
+    {
+        if (AliveCount >= maxAlive || EnemyDirector.IsFull)
+            return false;
 
-        Vector3 spawnPos = transform.position + new Vector3(randomCircle.x, 0f, randomCircle.y);
+        // Un point posé dans un recoin finit par accepter les places derrière un mur, plutôt que de ne servir à rien.
+        FruitEnemy fruit = EnemyDirector.TrySpawn(transform.position, spawnRadius, fruitPrefabs,
+            randomRotation ? RandomRotation() : Quaternion.Euler(0f, transform.eulerAngles.y, 0f), failures >= 6);
 
-        // Les ennemis marchent : on les pose sur le sol, et on ne fait rien apparaître dans le vide.
-        if (!Physics.Raycast(spawnPos + Vector3.up * 3f, Vector3.down, out RaycastHit ground, 40f, ~0, QueryTriggerInteraction.Ignore))
-            return;
+        if (fruit == null)
+        {
+            failures++;
+            return false;
+        }
 
-        spawnPos = ground.point + Vector3.up * 0.05f;
+        failures = 0;
+        mine.Add(fruit);
+        return true;
+    }
 
-        Quaternion rotation = transform.rotation;
+    public static Quaternion RandomRotation()
+    {
+        return Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+    }
 
-        if (randomRotation)
-            rotation = Quaternion.Euler(0, Random.Range(0, 360f), 0);
+    // ---------- Créateur de maps ----------
 
-        GameObject instance = Instantiate(fruit, spawnPos, rotation, transform);
+    const string RadiusKey = "rayon";
+    const string MaxKey = "max";
 
-        // Les prefabs de fruits n'ont pas besoin d'être modifiés : on leur donne leur cerveau ici.
-        if (instance.GetComponent<FruitEnemy>() == null)
-            instance.AddComponent<FruitEnemy>();
+    static readonly ObjectSetting[] MapSettings =
+    {
+        new ObjectSetting(RadiusKey, "Rayon", 0f, 20f, 0.5f, "m"),
+        new ObjectSetting(MaxKey, "Fruits en même temps", 1f, 10f)
+    };
+
+    public IEnumerable<ObjectSetting> Settings => MapSettings;
+
+    public float GetSetting(string key)
+    {
+        switch (key)
+        {
+            case RadiusKey: return spawnRadius;
+            case MaxKey: return maxAlive;
+            default: return 0f;
+        }
+    }
+
+    public void SetSetting(string key, float value)
+    {
+        switch (key)
+        {
+            case RadiusKey: spawnRadius = Mathf.Clamp(value, 0f, 20f); break;
+            case MaxKey: maxAlive = Mathf.Clamp(Mathf.RoundToInt(value), 1, 10); break;
+        }
     }
 
     void OnDrawGizmosSelected()

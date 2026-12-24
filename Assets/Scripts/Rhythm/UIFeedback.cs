@@ -1,111 +1,115 @@
-using System.Collections;
-using TMPro;
 using UnityEngine;
 
-// Popups de résultat (PERFECT / GOOD / MISS + points) qui apparaissent à une position
-// aléatoire autour du centre, chacun animé indépendamment.
-// L'apparence (police, taille, contour) est dans le prefab du popup.
+/// <summary>
+/// Le résultat de chaque beat (PERFECT, GOOD, MISS et les points gagnés), à droite du viseur : hors des cercles,
+/// à la même hauteur que le combo. Un nouveau résultat pousse les précédents vers le haut.
+/// </summary>
 public class UIFeedback : MonoBehaviour
 {
     public static UIFeedback Instance;
 
-    [Header("Popup")]
-    [SerializeField] private GameObject popupPrefab;
+    [Header("Place (px depuis le viseur, écran 1920×1080)")]
+    [Tooltip("Garder au moins 500 px à droite, sinon le texte passe sur les cercles.")]
+    [SerializeField] private Vector2 place = new Vector2(520f, 24f);
+    [SerializeField] private float lineHeight = 66f;
 
-    [Header("Couleurs")]
-    [SerializeField] private Color perfectColor = new Color32(236, 206, 128, 255);
-    [SerializeField] private Color goodColor = new Color32(150, 206, 178, 255);
-    [SerializeField] private Color missColor = new Color32(214, 130, 146, 255);
+    [Header("Taille")]
+    [SerializeField] private float perfectSize = 74f;
+    [SerializeField] private float goodSize = 50f;
+    [SerializeField] private float missSize = 46f;
 
-    [Header("Zone d'apparition autour du centre (px)")]
-    [SerializeField] private float maxOffsetX = 170f;
-    [SerializeField] private float minOffsetY = 70f;
-    [SerializeField] private float maxOffsetY = 140f;
-    [SerializeField] private float maxTilt = 8f;
+    [Header("Durée à l'écran (secondes)")]
+    [SerializeField] private float perfectTime = 0.75f;
+    [SerializeField] private float otherTime = 0.55f;
+
+    const int Lines = 4;
+
+    readonly PopText[] lines = new PopText[Lines];
+    readonly int[] ranks = new int[Lines];
+    WordSparks sparks;
+    int next;
+    int missesInARow;
 
     private void Awake()
     {
         Instance = this;
     }
 
+    private void Start()
+    {
+        RectTransform area = HudKit.Area("Résultats", GameHud.Create().Front, new Vector2(0.5f, 0.5f), place);
+        area.SetAsFirstSibling();   // sous l'écran de chargement
+        sparks = NeonGraphic.Create<WordSparks>("Éclats", area);
+        for (int i = 0; i < Lines; i++)
+            lines[i] = new PopText(HudKit.Title("Résultat " + (i + 1), area, goodSize, Color.white));
+    }
+
     public void ShowFeedback(BeatResult result, int points = 0)
     {
-        if (popupPrefab == null) return;
+        PlayMissSound(result);
+        if (sparks == null)
+            return;
 
-        string label;
-        Color color;
+        for (int i = 0; i < Lines; i++)
+        {
+            ranks[i]++;
+            lines[i].Hurry();
+        }
+
+        PopText line = lines[next];
+        ranks[next] = 0;
+        next = (next + 1) % Lines;
 
         switch (result)
         {
             case BeatResult.Perfect:
-                label = "PERFECT";
-                color = perfectColor;
+                Fill(line, "PERFECT", points, perfectSize, NeonStyle.Perfect);
+                line.Show(Vector2.zero, Vector2.zero, perfectTime, 1.9f, Random.Range(-5f, 5f));
+                sparks.Play(Vector2.zero, new Vector2(points > 0 ? 180f : 126f, 34f), NeonStyle.Perfect, 0.75f);
                 break;
             case BeatResult.Good:
-                label = "GOOD";
-                color = goodColor;
+                Fill(line, "GOOD", points, goodSize, NeonStyle.Good);
+                line.Show(Vector2.zero, Vector2.zero, otherTime, 1.45f, Random.Range(-3f, 3f));
                 break;
             default:
-                label = "MISS";
-                color = missColor;
+                Fill(line, "MISS", 0, missSize, NeonStyle.Miss);
+                line.Show(Vector2.zero, new Vector2(0f, -34f), otherTime, 1.15f, Random.Range(-10f, 10f));
                 break;
         }
-
-        if (points > 0)
-            label += $"  <size=60%>+{points}</size>";
-
-        // Au-dessus ou en dessous de la lane, décalé aléatoirement sur X
-        float side = Random.value < 0.5f ? -1f : 1f;
-        Vector2 position = new Vector2(
-            Random.Range(-maxOffsetX, maxOffsetX),
-            side * Random.Range(minOffsetY, maxOffsetY));
-
-        GameObject go = Instantiate(popupPrefab, transform);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchoredPosition = position;
-        rt.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-maxTilt, maxTilt));
-
-        TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
-        tmp.text = label;
-        tmp.color = color;
-
-        StartCoroutine(PopRoutine(tmp, color, position));
     }
 
-    IEnumerator PopRoutine(TextMeshProUGUI tmp, Color color, Vector2 basePosition)
+    static void Fill(PopText line, string word, int points, float size, Color color)
     {
-        const float pop = 0.1f;
-        const float hold = 0.3f;
-        const float fade = 0.25f;
-        float total = pop + hold + fade;
-        float t = 0f;
+        line.Text.fontSize = size;
+        line.Text.color = color;
+        line.Text.text = points > 0 ? word + "  <size=52%><color=#FFF4E8>+" + points + "</color></size>" : word;
+    }
 
-        RectTransform rt = tmp.rectTransform;
-
-        while (t < total)
+    // Quand on laisse passer toute une série de beats, le son se fait vite discret.
+    void PlayMissSound(BeatResult result)
+    {
+        if (result != BeatResult.Miss)
         {
-            t += Time.deltaTime;
-
-            float scale = 1f;
-            float alpha = 1f;
-
-            if (t < pop)
-            {
-                float k = t / pop;
-                scale = Mathf.Lerp(1.5f, 1f, 1f - (1f - k) * (1f - k));
-            }
-            else if (t > pop + hold)
-            {
-                alpha = 1f - Mathf.Clamp01((t - pop - hold) / fade);
-            }
-
-            rt.localScale = Vector3.one * scale;
-            rt.anchoredPosition = basePosition + new Vector2(0f, Mathf.Clamp01(t / total) * 24f);
-            tmp.color = new Color(color.r, color.g, color.b, alpha);
-
-            yield return null;
+            missesInARow = 0;
+            return;
         }
 
-        Destroy(tmp.gameObject);
+        Sfx.Play(SoundId.BeatMiss, Mathf.Max(0.3f, 1f - 0.25f * missesInARow));
+        missesInARow++;
+    }
+
+    private void LateUpdate()
+    {
+        if (sparks == null)
+            return;
+
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+        for (int i = 0; i < Lines; i++)
+        {
+            if (!lines[i].Alive)
+                continue;
+            lines[i].MoveTo(new Vector2(0f, lineHeight * ranks[i]), dt);
+            lines[i].Tick(dt);
+        }
     }
 }

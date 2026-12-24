@@ -1,67 +1,137 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Prépare la partie : construit la map choisie dans le menu, place le joueur, charge la musique,
+/// puis donne le départ. Les niveaux du projet et les maps des joueurs passent tous par ici.
+/// </summary>
 public class LevelManager : MonoBehaviour
 {
-    [Header("Levels (TEST)")]
+    [Header("Niveaux lancés quand on démarre cette scène directement dans Unity (touches 1 et 2)")]
     public LevelData level1;
     public LevelData level2;
 
-    private static LevelData selectedLevel;
+    // Choix fait avec les touches 1 et 2, gardé quand la scène se recharge.
+    private static int editorLevel = 1;
+
+    /// <summary>La map en cours, une fois construite.</summary>
+    public static BuiltMap CurrentMap { get; private set; }
+
+    /// <summary>Vrai tant que la musique n'est pas prête.</summary>
+    public static bool Loading { get; private set; }
+
+    /// <summary>Tout est prêt, le compte à rebours commence.</summary>
+    public static event System.Action<MapData> Started;
 
     void Start()
     {
-        // Premier lancement → défaut
-        if (selectedLevel == null)
-            selectedLevel = level1;
+        MapData map = GameSession.Map;
 
-        LoadLevel(selectedLevel);
-    }
-
-    void Update()
-    {
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
-
-        if (kb.digit1Key.wasPressedThisFrame)
+        // Scène lancée directement depuis Unity : niveau 1 par défaut.
+        if (map == null)
         {
-            ReloadWithLevel(level1);
+            LevelData level = editorLevel == 2 ? level2 : level1;
+            if (level != null)
+                map = level.ToMap();
         }
 
-        if (kb.digit2Key.wasPressedThisFrame)
+        if (map == null)
         {
-            ReloadWithLevel(level2);
-        }
-    }
-
-    void ReloadWithLevel(LevelData level)
-    {
-        selectedLevel = level;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-    }
-
-    public void LoadLevel(LevelData level)
-    {
-        if (level == null)
-        {
-            Debug.LogError("No level assigned!");
+            Debug.LogError("Aucune map à lancer.");
             return;
         }
 
-        // Load arena
-        Instantiate(
-            level.arenaPrefab,
-            Vector3.zero,
-            Quaternion.identity
-        );
+        StartCoroutine(Load(map));
+    }
 
-        // Load rhythm system
-        RhythmManager.Instance.LoadLevel(level);
+    void OnDestroy()
+    {
+        CurrentMap = null;
+        Loading = false;
+    }
 
-        // Règles de victoire / défaite (PV du joueur, fin de musique, score requis)
-        GameStateManager.Create(level);
+#if UNITY_EDITOR
+    void Update()
+    {
+        if (GameSession.Map != null || Keyboard.current == null)
+            return;
 
-        Debug.Log("Loaded level: " + level.levelName);
+        if (Keyboard.current.digit1Key.wasPressedThisFrame) { editorLevel = 1; GameSession.Restart(); }
+        if (Keyboard.current.digit2Key.wasPressedThisFrame) { editorLevel = 2; GameSession.Restart(); }
+    }
+#endif
+
+    IEnumerator Load(MapData map)
+    {
+        Loading = true;
+        GameInput.Blocked = true;
+        GameHud.Create();
+
+        CurrentMap = MapBuilder.Build(map, null);
+        AddMissingSpawnPoints(CurrentMap, map.arena.size);
+        EnemyDirector.Configure(map.fruits);
+
+        PlayerController player = FindAnyObjectByType<PlayerController>();
+        if (player != null)
+        {
+            player.ApplyRules(map.rules);
+            player.PlaceAt(CurrentMap.playerPosition, CurrentMap.playerYaw, CurrentMap.killHeight);
+        }
+
+        // Musique : celles des dossiers externes se chargent en quelques secondes.
+        SongInfo song = MusicLibrary.Find(map.music);
+        string error = null;
+        AudioClip clip = null;
+
+        if (song == null)
+            error = "La musique de cette map est introuvable. Vérifie que son dossier est bien dans Documents\\FruitFPSRythme\\Musiques.";
+        else if (!song.IsPlayable)
+            error = song.errors[0];
+        else
+            yield return MusicLibrary.LoadClip(song, c => clip = c, e => error = e);
+
+        if (clip == null)
+        {
+            Loading = false;
+            GameStateManager.ShowLoadingError(map, error ?? "La musique n'a pas pu être chargée.");
+            yield break;
+        }
+
+        // Copie de travail : les fichiers du projet ne sont jamais modifiés en jouant.
+        BeatmapData beatmap = ScriptableObject.CreateInstance<BeatmapData>();
+        beatmap.name = song.title;
+        beatmap.songTitle = song.title;
+        beatmap.musicClip = clip;
+        beatmap.musicOffset = song.builtIn != null ? song.builtIn.musicOffset : 0f;
+        beatmap.beatOffset = map.audioOffsetMs * 0.001f;
+        beatmap.perfectWindow = map.rules.perfectWindow;
+        beatmap.goodWindow = map.rules.goodWindow;
+        beatmap.beatEvents = song.beats;
+
+        GameStateManager.Create(map, MapRules.RequiredScore(map, song.beats));
+
+        Loading = false;
+        GameInput.Blocked = false;
+
+        RhythmManager.Instance.Load(beatmap);
+        Started?.Invoke(map);
+    }
+
+    /// <summary>Une map sans aucun point d'apparition reste jouable : on en met quatre autour du joueur.</summary>
+    static void AddMissingSpawnPoints(BuiltMap map, float arenaSize)
+    {
+        if (FindAnyObjectByType<SpawnPoint>() != null)
+            return;
+
+        float distance = Mathf.Clamp(arenaSize * 0.28f, 8f, 25f);
+        for (int i = 0; i < 4; i++)
+        {
+            GameObject point = new GameObject("Apparition de secours " + (i + 1));
+            point.transform.SetParent(map.root, false);
+            point.transform.position = map.playerPosition
+                + Quaternion.Euler(0f, 45f + i * 90f, 0f) * Vector3.forward * distance + Vector3.up;
+            point.AddComponent<SpawnPoint>().spawnRadius = 5f;
+        }
     }
 }

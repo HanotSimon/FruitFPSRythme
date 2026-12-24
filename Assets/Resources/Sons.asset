@@ -1,0 +1,419 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fffd90fc37ee6e54d8e79125bfa48525, type: 3}
+  m_Name: Sons
+  m_EditorClassIdentifier: Assembly-CSharp::SoundBank
+  sounds:
+  - name: Tir hors rythme  (ShootOff)
+    id: 0
+    clips:
+    - {fileID: 8300000, guid: 02c2f015ad506b11da096f9586f936d6, type: 3}
+    volume: 0.91
+    pitchJitter: 0.04
+  - name: Tir Good  (ShootGood)
+    id: 1
+    clips:
+    - {fileID: 8300000, guid: f1a0116d78875754baa8de9830f979f3, type: 3}
+    - {fileID: 8300000, guid: f813b5032953b2e45a7ac9c7755e2750, type: 3}
+    - {fileID: 8300000, guid: 231af29dc4d469848a30b267740807a3, type: 3}
+    - {fileID: 8300000, guid: 534b9fbe5696ad040aa1cd6d32c49449, type: 3}
+    volume: 0.85
+    pitchJitter: 0.03
+  - name: Tir Perfect  (ShootPerfect)
+    id: 2
+    clips:
+    - {fileID: 8300000, guid: 96560274612cc3842a31f374f9465abf, type: 3}
+    - {fileID: 8300000, guid: 3f471e47c7581ef4ba6fbf2525b4f44f, type: 3}
+    - {fileID: 8300000, guid: 7888fe4eaa8cdac4483f9fa0dc3fd1b0, type: 3}
+    - {fileID: 8300000, guid: ebda21aadd6ff4a43baff2dbdb959900, type: 3}
+    volume: 0.84
+    pitchJitter: 0.01
+  - name: "Fruit tu\xE9, Good  (KillGood)"
+    id: 3
+    clips:
+    - {fileID: 8300000, guid: 6907f64c6a4465996988a06b3a2888a8, type: 3}
+    volume: 0.71
+    pitchJitter: 0.06
+  - name: "Fruit tu\xE9, Perfect  (KillPerfect)"
+    id: 4
+    clips:
+    - {fileID: 8300000, guid: eb4213ae27758cb4393aa1a0178a89ab, type: 3}
+    - {fileID: 8300000, guid: bf748cca833c29b41898be55b1fdb7d0, type: 3}
+    - {fileID: 8300000, guid: 271d8cd9def2ccf498a3687d52a66384, type: 3}
+    - {fileID: 8300000, guid: c3fd8fb7119c6c7419710c40d59ad301, type: 3}
+    volume: 0.87
+    pitchJitter: 0.02
+  - name: Dash hors rythme  (DashOff)
+    id: 5
+    clips:
+    - {fileID: 8300000, guid: 0075c56f7e364a5429633967307f22b6, type: 3}
+    - {fileID: 8300000, guid: 7e1edc32f71beed45acec3b0bc3969f2, type: 3}
+    - {fileID: 8300000, guid: e5e4c7b5162642f4382ba6647d659524, type: 3}
+    volume: 0.58
+    pitchJitter: 0.05
+  - name: Dash Good  (DashGood)
+    id: 6
+    clips:
+    - {fileID: 8300000, guid: 1d1e22356b91416498f08cdbd474c917, type: 3}
+    - {fileID: 8300000, guid: 163415b5000ab7349abf13cb62fcd1fb, type: 3}
+    - {fileID: 8300000, guid: 89161ce6d32c17a4684f590f08a85b05, type: 3}
+    volume: 0.67
+    pitchJitter: 0.02
+  - name: Dash Perfect  (DashPerfect)
+    id: 7
+    clips:
+    - {fileID: 8300000, guid: 1411a7ac940fbb74ca5052eaec85cace, type: 3}
+    - {fileID: 8300000, guid: fd9880d9c3155554bad27b95d68520f4, type: 3}
+    - {fileID: 8300000, guid: 6f4010d8881b1214db93f74333fd6a39, type: 3}
+    volume: 0.75
+    pitchJitter: 0.015
+  - name: "Dash recharg\xE9  (DashReady)"
+    id: 8
+    clips:
+    - {fileID: 8300000, guid: f8700c4dc7174fa4cb6ede8ba19c12c4, type: 3}
+    volume: 0.52
+    pitchJitter: 0.02
+  - name: "Finisher : d\xE9part  (FinisherStart)"
+    id: 9
+    clips:
+    - {fileID: 8300000, guid: 9989a44efab0bd54d8edeeb0f11ae820, type: 3}
+    - {fileID: 8300000, guid: 1a6c0d6612c73714298630ecc51aeecb, type: 3}
+    volume: 0.62
+    pitchJitter: 0.02
+  - name: 'Finisher : impact Good  (FinisherGood)'
+    id: 10
+    clips:
+    - {fileID: 8300000, guid: d45d326e958239543ae672cad64d9a6b, type: 3}
+    - {fileID: 8300000, guid: a026b509379d1904a98444189ef82ee8, type: 3}
+    volume: 0.9
+    pitchJitter: 0.03
+  - name: 'Finisher : impact Perfect  (FinisherPerfect)'
+    id: 11
+    clips:
+    - {fileID: 8300000, guid: 664e3450076487e458b238eeaf7fba1d, type: 3}
+    - {fileID: 8300000, guid: a4cc6b8e3ccf5854e80fc86ba2f3e23c, type: 3}
+    volume: 0.96
+    pitchJitter: 0.01
+  - name: Saut  (Jump)
+    id: 12
+    clips:
+    - {fileID: 8300000, guid: 67ed2bdc5fa80a349a9ad1d3a880739a, type: 3}
+    - {fileID: 8300000, guid: 5a4a5981c926aa74d89bbe2a2f90d387, type: 3}
+    - {fileID: 8300000, guid: 88fc63c45e4eb1b41816e8492f73d653, type: 3}
+    volume: 0.34
+    pitchJitter: 0.06
+  - name: Saut en l'air Good  (AirJumpGood)
+    id: 13
+    clips:
+    - {fileID: 8300000, guid: a6b67c58f8b87c048b164611c58832fd, type: 3}
+    - {fileID: 8300000, guid: c5fb77a92a06ebc419f9265a74ea805d, type: 3}
+    volume: 0.57
+    pitchJitter: 0.01
+  - name: Saut en l'air Perfect  (AirJumpPerfect)
+    id: 14
+    clips:
+    - {fileID: 8300000, guid: a0763c339036936408151c2700d243f1, type: 3}
+    - {fileID: 8300000, guid: dec9048cb4e7018469d6ea9c2c6bbd79, type: 3}
+    - {fileID: 8300000, guid: a0fdeecba7ecd79459719a3486b5d5bf, type: 3}
+    volume: 0.65
+    pitchJitter: 0.01
+  - name: "R\xE9ception  (Land)"
+    id: 15
+    clips:
+    - {fileID: 8300000, guid: 3f5076dcebfc92b40afd6e26610707fc, type: 3}
+    - {fileID: 8300000, guid: 261292f0025f7184bad914e7675c2bb5, type: 3}
+    - {fileID: 8300000, guid: 05a1deb661b1bd448a560feba86c9ec3, type: 3}
+    volume: 0.86
+    pitchJitter: 0.06
+  - name: Tremplin  (JumpPad)
+    id: 16
+    clips:
+    - {fileID: 8300000, guid: eabeb2dd50043c44eab1485f4716a6f4, type: 3}
+    - {fileID: 8300000, guid: 650643aabb11e974682c86fc3a564abe, type: 3}
+    volume: 0.77
+    pitchJitter: 0.015
+  - name: Sol de vitesse  (SpeedFloor)
+    id: 17
+    clips:
+    - {fileID: 8300000, guid: e78c4dea883557b4f9bbaad2725fe42d, type: 3}
+    - {fileID: 8300000, guid: f302135305e44b5418b9d276527816e5, type: 3}
+    volume: 0.67
+    pitchJitter: 0.02
+  - name: Wall dash hors rythme  (WallDashOff)
+    id: 18
+    clips:
+    - {fileID: 8300000, guid: 62132116b5716f4499a2793e6441ac40, type: 3}
+    - {fileID: 8300000, guid: be5fcf0f9ca3561408a1268beb58b449, type: 3}
+    volume: 0.52
+    pitchJitter: 0.04
+  - name: Wall dash Good  (WallDashGood)
+    id: 19
+    clips:
+    - {fileID: 8300000, guid: b6a6a1efbf0e14f40901a342938af41e, type: 3}
+    - {fileID: 8300000, guid: b43bea11a7aaa964b8d03b05d4142269, type: 3}
+    volume: 0.7
+    pitchJitter: 0.015
+  - name: Wall dash Perfect  (WallDashPerfect)
+    id: 20
+    clips:
+    - {fileID: 8300000, guid: 640d5f6285bd19340933cc4e3210c5f3, type: 3}
+    - {fileID: 8300000, guid: e9f12fa071e9f7c42bbc14568b57853d, type: 3}
+    volume: 0.81
+    pitchJitter: 0.01
+  - name: Mur de boost  (WallBoost)
+    id: 21
+    clips:
+    - {fileID: 8300000, guid: 30347c13e91dc634b87b72a094b05c1e, type: 3}
+    volume: 0.85
+    pitchJitter: 0.015
+  - name: "Couteau lanc\xE9  (KnifeThrow)"
+    id: 22
+    clips:
+    - {fileID: 8300000, guid: 6233a2340033a534192687e17ff46334, type: 3}
+    - {fileID: 8300000, guid: f6859646120dc094b90fa6bd96867c9d, type: 3}
+    - {fileID: 8300000, guid: 8694e15ba777d0944a0cac5c17b74c0e, type: 3}
+    volume: 0.56
+    pitchJitter: 0.05
+  - name: Couteau dans un fruit  (KnifeHit)
+    id: 23
+    clips:
+    - {fileID: 8300000, guid: f7fc73505be38a04db807e17eeaaeb22, type: 3}
+    - {fileID: 8300000, guid: a12041e28a54f41438c69b6d1b897bc2, type: 3}
+    - {fileID: 8300000, guid: 0eb0c47dfe12a444882b89d8ea877b48, type: 3}
+    volume: 0.94
+    pitchJitter: 0.05
+  - name: "Couteau dans le d\xE9cor  (KnifeStick)"
+    id: 24
+    clips:
+    - {fileID: 8300000, guid: 519e9f7d2f0ab49458b9f7564d4a4de3, type: 3}
+    - {fileID: 8300000, guid: 2fabab4f2400d1847ab819567e5c6c2c, type: 3}
+    - {fileID: 8300000, guid: 4745b80d8ad96f042a0cae0495224bac, type: 3}
+    volume: 1
+    pitchJitter: 0.05
+  - name: Couteau explosif Good  (KnifeExplodeGood)
+    id: 25
+    clips:
+    - {fileID: 8300000, guid: ed59d47fd1030d844ae12598f225050b, type: 3}
+    - {fileID: 8300000, guid: 7679156ab52d573489f1845deaa3a2fe, type: 3}
+    volume: 0.81
+    pitchJitter: 0.04
+  - name: Couteau explosif Perfect  (KnifeExplodePerfect)
+    id: 26
+    clips:
+    - {fileID: 8300000, guid: dee986f8321551143b03c3ee6a232710, type: 3}
+    - {fileID: 8300000, guid: 12c55414e15a3f648bcadb2e6a66daff, type: 3}
+    volume: 0.99
+    pitchJitter: 0.015
+  - name: Explosion  (Explosion)
+    id: 27
+    clips:
+    - {fileID: 8300000, guid: 1aeb627cdb1e0b3489eed1903e9ac601, type: 3}
+    - {fileID: 8300000, guid: 7cf149db022ee7b48a4ae4ba5cd7f65d, type: 3}
+    - {fileID: 8300000, guid: 9dc9ca4c4657a3949ba22d6ccfd17886, type: 3}
+    volume: 0.99
+    pitchJitter: 0.05
+  - name: "R\xE9action en cha\xEEne (de plus en plus aigu)  (ChainExplosion)"
+    id: 28
+    clips:
+    - {fileID: 8300000, guid: 73d07fb1f1642104eb5064d64052cf99, type: 3}
+    - {fileID: 8300000, guid: b6974b902b85fd542bfdb23579973f52, type: 3}
+    - {fileID: 8300000, guid: 5cf7fd055b1289c4ea8f0bbe3e1cd3e6, type: 3}
+    volume: 0.95
+    pitchJitter: 0.01
+  - name: Choc entre deux fruits  (Bounce)
+    id: 29
+    clips:
+    - {fileID: 8300000, guid: 89cf21beb5a344048a7e460b811bc0e3, type: 3}
+    - {fileID: 8300000, guid: 557318565e8bf0b4997e46629831ec09, type: 3}
+    - {fileID: 8300000, guid: 8270a5fc9bebb6e4c92d0600a43ddc20, type: 3}
+    volume: 0.85
+    pitchJitter: 0.07
+  - name: "Scream : d\xE9part  (ScreamStart)"
+    id: 30
+    clips:
+    - {fileID: 8300000, guid: e9c674a6c6e0b074d944946e36d92248, type: 3}
+    volume: 0.77
+    pitchJitter: 0.03
+  - name: 'Scream : boucle  (ScreamLoop)'
+    id: 31
+    clips:
+    - {fileID: 8300000, guid: dbdd18ce113420f41b2b9fbdbe3341b9, type: 3}
+    volume: 0.78
+    pitchJitter: 0
+  - name: 'Scream : fin  (ScreamEnd)'
+    id: 32
+    clips:
+    - {fileID: 8300000, guid: f020bf94402740a41903a18d8de094cd, type: 3}
+    volume: 0.64
+    pitchJitter: 0.03
+  - name: "Tron\xE7onneuse : d\xE9part  (ChainsawStart)"
+    id: 33
+    clips:
+    - {fileID: 8300000, guid: 857e44fabeea6154bb6ef72bcdfa3876, type: 3}
+    volume: 0.84
+    pitchJitter: 0.03
+  - name: "Tron\xE7onneuse : boucle  (ChainsawLoop)"
+    id: 34
+    clips:
+    - {fileID: 8300000, guid: 4d200010fb01b934f842f4190045c5b5, type: 3}
+    volume: 0.93
+    pitchJitter: 0
+  - name: "Tron\xE7onneuse : fin  (ChainsawEnd)"
+    id: 35
+    clips:
+    - {fileID: 8300000, guid: 4abd64e2186b5a94daaeb902356eacb6, type: 3}
+    volume: 0.79
+    pitchJitter: 0.03
+  - name: "Action longue r\xE9ussie  (HoldPerfect)"
+    id: 36
+    clips:
+    - {fileID: 8300000, guid: 7007ed9808884694fac18f29e49854bd, type: 3}
+    volume: 0.85
+    pitchJitter: 0
+  - name: "Beat rat\xE9  (BeatMiss)"
+    id: 37
+    clips:
+    - {fileID: 8300000, guid: d0329aa94fb6c94468b0fdf30a1e9fc1, type: 3}
+    - {fileID: 8300000, guid: 64eabd744cf0b014f8d173231c5ffa97, type: 3}
+    - {fileID: 8300000, guid: 9cf1be4a14e14d1419956b7ffc32980d, type: 3}
+    volume: 0.92
+    pitchJitter: 0.015
+  - name: Action impossible  (Refused)
+    id: 38
+    clips:
+    - {fileID: 8300000, guid: a4106d5836e5aa94e9171a7f2c8efb32, type: 3}
+    - {fileID: 8300000, guid: ce98b5e519bff0a4ba1e6c1b10aa5b82, type: 3}
+    volume: 0.9
+    pitchJitter: 0.05
+  - name: Palier de combo  (ComboUp)
+    id: 39
+    clips:
+    - {fileID: 8300000, guid: e495be6735b574c409e1aab6c77110e1, type: 3}
+    volume: 0.66
+    pitchJitter: 0
+  - name: Multiplicateur de vitesse  (MultiplierUp)
+    id: 40
+    clips:
+    - {fileID: 8300000, guid: b63a7737f29692e47b487ddee7155d80, type: 3}
+    volume: 0.49
+    pitchJitter: 0
+  - name: "Compte \xE0 rebours  (CountTick)"
+    id: 41
+    clips:
+    - {fileID: 8300000, guid: fd5446d0ad7425344b8f258d56f5c215, type: 3}
+    volume: 1
+    pitchJitter: 0
+  - name: C'est parti !  (CountGo)
+    id: 42
+    clips:
+    - {fileID: 8300000, guid: 535ec341c5da40446b0de15eb1087166, type: 3}
+    volume: 0.86
+    pitchJitter: 0
+  - name: "Coup re\xE7u  (Hurt)"
+    id: 43
+    clips:
+    - {fileID: 8300000, guid: 2902e082d972ed74f97175e1ceabddda, type: 3}
+    - {fileID: 8300000, guid: bb658d854fd7c544ca29a7dccc6bff6d, type: 3}
+    - {fileID: 8300000, guid: 6e5749af663e6504b83da8be62ff29cf, type: 3}
+    volume: 0.73
+    pitchJitter: 0.03
+  - name: Mort  (Death)
+    id: 44
+    clips:
+    - {fileID: 8300000, guid: 5febe9435c9cfa84f9342e1aca2b6eec, type: 3}
+    volume: 0.84
+    pitchJitter: 0
+  - name: Victoire  (Victory)
+    id: 45
+    clips:
+    - {fileID: 8300000, guid: 6ad2f58d5cdb92a47832d2f9c07a3444, type: 3}
+    volume: 0.93
+    pitchJitter: 0
+  - name: "D\xE9faite  (Defeat)"
+    id: 46
+    clips:
+    - {fileID: 8300000, guid: 9b50495fd50f78642ba953eda08067b2, type: 3}
+    volume: 0.86
+    pitchJitter: 0
+  - name: "D\xE9filement du score  (ScoreTick)"
+    id: 47
+    clips:
+    - {fileID: 8300000, guid: b5d3fa78d90a8f54096ddd5a474fe8b0, type: 3}
+    volume: 0.8
+    pitchJitter: 0.01
+  - name: Survol d'un bouton  (UiHover)
+    id: 48
+    clips:
+    - {fileID: 8300000, guid: acfa4d87e15786d4da9928ac2bf73cce, type: 3}
+    - {fileID: 8300000, guid: 3fae3d0a79b49214596393b6489efd1a, type: 3}
+    volume: 0.66
+    pitchJitter: 0.02
+  - name: Clic  (UiClick)
+    id: 49
+    clips:
+    - {fileID: 8300000, guid: c630d60ee9bfdfe458200a0880ca4648, type: 3}
+    - {fileID: 8300000, guid: 570aec406e4dde74e91cdceecde7fdd3, type: 3}
+    volume: 0.86
+    pitchJitter: 0.015
+  - name: Retour  (UiBack)
+    id: 50
+    clips:
+    - {fileID: 8300000, guid: b595a8faea277ea47bd8509b93722d27, type: 3}
+    volume: 0.58
+    pitchJitter: 0.01
+  - name: Ouverture d'une page  (UiOpen)
+    id: 51
+    clips:
+    - {fileID: 8300000, guid: c497f374828d8be40901a486494d28c8, type: 3}
+    volume: 0.37
+    pitchJitter: 0.01
+  - name: Erreur  (UiError)
+    id: 52
+    clips:
+    - {fileID: 8300000, guid: ff8d0313847e4f84db52a29592747175, type: 3}
+    volume: 0.54
+    pitchJitter: 0
+  - name: "Objet pos\xE9  (CreatorPlace)"
+    id: 53
+    clips:
+    - {fileID: 8300000, guid: 4502128c6b328e249accfe407e225d1e, type: 3}
+    - {fileID: 8300000, guid: 7375173f69c106a489acdb7ece1180bd, type: 3}
+    - {fileID: 8300000, guid: a95670abc5b720a4e948eefc3d2aa6e2, type: 3}
+    - {fileID: 8300000, guid: 55dd84a42e2daa647b92881623c04b7a, type: 3}
+    volume: 0.79
+    pitchJitter: 0.01
+  - name: "Objet supprim\xE9  (CreatorDelete)"
+    id: 54
+    clips:
+    - {fileID: 8300000, guid: dec3a2a14258d8d4a9fcb035c399ce79, type: 3}
+    - {fileID: 8300000, guid: 0ef9e9f05907f724f8dba2ca26d41e3c, type: 3}
+    volume: 0.6
+    pitchJitter: 0.05
+  - name: Cran de la grille  (CreatorMove)
+    id: 55
+    clips:
+    - {fileID: 8300000, guid: 0f64aeda8c813994b91b1a58e495f92a, type: 3}
+    - {fileID: 8300000, guid: 01433a97646c7d24f857a31352dfeda9, type: 3}
+    volume: 0.74
+    pitchJitter: 0.04
+  - name: Annuler  (CreatorUndo)
+    id: 56
+    clips:
+    - {fileID: 8300000, guid: 958a32552758fc446a91e219515da196, type: 3}
+    volume: 0.75
+    pitchJitter: 0.01
+  - name: Surprise  (CreatorSurprise)
+    id: 57
+    clips:
+    - {fileID: 8300000, guid: 32c9add8fbc738945bd0be767653660b, type: 3}
+    volume: 0.62
+    pitchJitter: 0.01

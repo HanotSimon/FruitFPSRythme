@@ -1,0 +1,758 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bab333771aa02714d8f71e552023f27b, type: 3}
+  m_Name: Catalogue
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectCatalog
+  entries:
+  - id: depart_joueur
+    displayName: "D\xE9part du joueur"
+    category: "D\xE9parts"
+    prefab: {fileID: 4717356585328312756, guid: ccecdf2fd20e4a04f965061c329eb5ea, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 1
+    tintable: 0
+    maxCount: 1
+    help: "Le joueur commence ici, tourn\xE9 vers la fl\xE8che."
+  - id: apparition_fruits
+    displayName: Apparition de fruits
+    category: "D\xE9parts"
+    prefab: {fileID: 2784557829755622479, guid: e05d16c43f4c9174cbb3400668ad9a07, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 1
+    tintable: 0
+    maxCount: 0
+    help: Les fruits arrivent autour de ce point. Sans aucun point, ils apparaissent
+      un peu partout.
+  - id: plateforme
+    displayName: Plateforme
+    category: Plateformes
+    prefab: {fileID: 905431370978679272, guid: dac483bf94fa8d249b1c902a3233c24f, type: 3}
+    defaultScale: {x: 8, y: 1, z: 8}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Une dalle \xE0 \xE9tirer dans tous les sens."
+  - id: plateforme_ronde
+    displayName: Plateforme ronde
+    category: Plateformes
+    prefab: {fileID: 3381210862750476798, guid: c9e875e856707b54ba6cca4fb4fd8d1e, type: 3}
+    defaultScale: {x: 8, y: 1, z: 8}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Une dalle ronde.
+  - id: plateforme_hexagone
+    displayName: Plateforme hexagonale
+    category: Plateformes
+    prefab: {fileID: 738556076170029317, guid: 870f454430492f540927df08362c6bca, type: 3}
+    defaultScale: {x: 9, y: 1, z: 9}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Une dalle \xE0 six c\xF4t\xE9s."
+  - id: rampe
+    displayName: Rampe
+    category: Plateformes
+    prefab: {fileID: 8583178654220222737, guid: c337b6404a9a5ff46a57318e81431b94, type: 3}
+    defaultScale: {x: 6, y: 3, z: 10}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Pour monter en courant.
+  - id: tremplin
+    displayName: Tremplin
+    category: Plateformes
+    prefab: {fileID: 7116083460248649490, guid: daa8c129c517fcb449bbf16122c0e77a, type: 3}
+    defaultScale: {x: 6, y: 3.5, z: 7}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Une rampe courbe : on en d\xE9colle."
+  - id: escalier
+    displayName: Escalier
+    category: Plateformes
+    prefab: {fileID: 5487776476016791511, guid: 69b450b1ed404c54b96086b0fc114626, type: 3}
+    defaultScale: {x: 6, y: 4, z: 8}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Il se monte en courant, comme une rampe.
+  - id: pont
+    displayName: Pont
+    category: Plateformes
+    prefab: {fileID: 3416854401706455663, guid: 661c9490cdeb9bb4e9a5a50385fe99c6, type: 3}
+    defaultScale: {x: 5, y: 1.4, z: 16}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Un tablier et ses garde-corps, pour passer au-dessus du vide.
+  - id: mur
+    displayName: Mur
+    category: Murs
+    prefab: {fileID: 6108719425465865053, guid: 757879f135daa6c498f02702a3e488ef, type: 3}
+    defaultScale: {x: 10, y: 6, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Un mur plein, bon support pour un wall boost.
+  - id: muret
+    displayName: Muret
+    category: Murs
+    prefab: {fileID: 396287711316555251, guid: e2233dca3b742bc49ab45c5f7d7a5083, type: 3}
+    defaultScale: {x: 8, y: 1.6, z: 0.8}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Assez bas pour sauter par-dessus.
+  - id: mur_incline
+    displayName: "Mur inclin\xE9"
+    category: Murs
+    prefab: {fileID: 9186611593874117663, guid: d415106beb74299418a7a9686dd25d10, type: 3}
+    defaultScale: {x: 10, y: 6, z: 4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Un mur en pente, difficile \xE0 gravir."
+  - id: mur_perce
+    displayName: "Mur perc\xE9"
+    category: Murs
+    prefab: {fileID: 1673928546787061748, guid: f6605ca692268fd4684dc54e3685e1b3, type: 3}
+    defaultScale: {x: 14, y: 10, z: 1.5}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Un mur avec un grand passage au milieu.
+  - id: pilier
+    displayName: Pilier
+    category: Murs
+    prefab: {fileID: 106608860157608669, guid: a528a7602e8b67b44a41c713e673b3f7, type: 3}
+    defaultScale: {x: 2.4, y: 10, z: 2.4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Pour casser les lignes de tir, ou grimper dessus.
+  - id: jump_pad
+    displayName: Jump pad
+    category: Interactifs
+    prefab: {fileID: 4445702571192760382, guid: 4cacc2d7c754fdd4b952913df23d804c, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Envoie en l'air le joueur et les fruits. Plus haut en rythme.
+  - id: jump_pad_batterie
+    displayName: Tambour
+    category: Interactifs
+    prefab: {fileID: 7530589368679774808, guid: 1dd89dbfbf2c9a445b1e16c34c9352a4, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Un tambour g\xE9ant : il envoie encore plus haut que le jump pad."
+  - id: wall_boost
+    displayName: Wall boost
+    category: Interactifs
+    prefab: {fileID: 5166562909552278732, guid: 2b388835e67bf0443b687ab7b306a067, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 90, y: 0, z: 0}
+    defaultHeight: 2.8
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "\xC0 coller sur un mur : la touche F, \xE0 c\xF4t\xE9, propulse loin du
+      mur."
+  - id: sol_accelerateur
+    displayName: "Sol acc\xE9l\xE9rateur"
+    category: Interactifs
+    prefab: {fileID: 5974027077829363105, guid: 429ee90146da90946a05f18d0d4dd5a6, type: 3}
+    defaultScale: {x: 4, y: 0.15, z: 10}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 1
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Emporte tout ce qui est dessus dans le sens de ses fl\xE8ches."
+  - id: ampli
+    displayName: "Ampli g\xE9ant"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 1152768860551395988, guid: fdc403367456ed644b4bdf7da4c84f7c, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Ses membranes battent sur le beat.
+  - id: mur_amplis
+    displayName: Mur d'amplis
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 1020808841377527750, guid: dbab17b4b4bd4f74791726e3bc4ff417, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Le fond de sc\xE8ne des grands concerts."
+  - id: caisson
+    displayName: Caisson de basse
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 2861107427145821743, guid: 309394d54d9d6b84a82e9c5363c747df, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Un gros caisson de basse, \xE0 empiler."
+  - id: projecteur
+    displayName: Projecteur
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 7310746019347026773, guid: 110e38fe2d588364f9fc17c350622b91, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Son faisceau balaie la salle et s'embrase sur le beat.
+  - id: portique
+    displayName: "Portique de sc\xE8ne"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 5959956806017988668, guid: 80290cac273257e4d8edd465a2d70119, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Cinq projecteurs accroch\xE9s \xE0 un portique de 18 m\xE8tres."
+  - id: arche
+    displayName: "Arche n\xE9on"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 6923760520365201065, guid: 739ba723e7dd78349bd60f56cc91c02a, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Une porte de n\xE9on, visible de tr\xE8s loin."
+  - id: tube_neon
+    displayName: "Tube n\xE9on"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 177763676752122653, guid: 45e50adf3363d0b45877ba9a392eecd4, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Un n\xE9on plant\xE9 droit, \xE0 aligner ou \xE0 incliner."
+  - id: eclair
+    displayName: "\xC9clair n\xE9on"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 6186431313010826741, guid: b6b33518936437c43b18941642d40317, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Une enseigne en forme d'\xE9clair."
+  - id: ecran
+    displayName: "\xC9cran g\xE9ant"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 5891348279363015498, guid: b8e8ecb2fab318e4ab9b19e1c3cd7df7, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Un \xE9cran g\xE9ant qui joue l'\xE9galiseur de la musique."
+  - id: lance_flammes
+    displayName: Jet de flammes
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 1348247517408145863, guid: 686e7db23dabbd643b8e64dc7581abb0, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Crache une colonne de feu sur le beat. Il ne blesse personne.
+  - id: crane
+    displayName: "Cr\xE2ne g\xE9ant"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 4368248097830753515, guid: 12edecb90604e9e4da7fd1655e51efad, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Le cr\xE2ne \xE0 cr\xEAte de n\xE9on."
+  - id: guitare
+    displayName: "Guitare g\xE9ante"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 2625551171837760097, guid: 2392a3f435795f645b3d43e29d03fafa, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Une guitare de 13 m\xE8tres plant\xE9e dans le sol."
+  - id: cymbale
+    displayName: "Cymbale g\xE9ante"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 6620836669724553295, guid: 9005a0c0129c9de4197302377f8b38cd, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Elle oscille sur le beat. On peut monter dessus.
+  - id: micro
+    displayName: "Micro g\xE9ant"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 3305684165873078122, guid: 14b5370e3320f6b47bad75d3229daa53, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: Un micro sur pied, haut comme un fruit.
+  - id: mediator
+    displayName: "M\xE9diator g\xE9ant"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 1164307390230926818, guid: 103d14b28b79feb47ae0256f1ff3ed1c, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Un m\xE9diator g\xE9ant plant\xE9 dans le sol."
+  - id: vinyle
+    displayName: "Vinyle g\xE9ant"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 4031178189787843222, guid: 621eb099486bb75458c194c18fb4a378, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Un disque g\xE9ant qui tourne, plus vite sur le beat."
+  - id: flight_case
+    displayName: Flight case
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 2835919761273698468, guid: 6de10b998f1b1de4e88deed3fe7f91f9, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "Une caisse de tourn\xE9e : de quoi se couvrir ou grimper."
+  - id: barriere
+    displayName: "Barri\xE8re de concert"
+    category: "Sc\xE8ne metal"
+    prefab: {fileID: 8738425641601700755, guid: 5d2eca13572aa9f43a47cc3bee11abad, type: 3}
+    defaultScale: {x: 1, y: 1, z: 1}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 0
+    stretchable: 0
+    fixedSize: 0
+    tintable: 1
+    maxCount: 0
+    help: "La barri\xE8re du premier rang."
+  - id: arbre_rond
+    displayName: Arbre rond
+    category: Nature
+    prefab: {fileID: 8502295574263640765, guid: 91c225588876c1a4a9a80c4e4ea27a5d, type: 3}
+    defaultScale: {x: 3, y: 3, z: 3}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: arbre_touffu
+    displayName: Arbre touffu
+    category: Nature
+    prefab: {fileID: 6701824604487927674, guid: 2de32f2dd94379d489d82cba0a2d6922, type: 3}
+    defaultScale: {x: 3.2, y: 3.2, z: 3.2}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: arbre_petit
+    displayName: Petit arbre
+    category: Nature
+    prefab: {fileID: 2103046266606143134, guid: 688bc95899688334285a98875128afc5, type: 3}
+    defaultScale: {x: 3, y: 3, z: 3}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: grand_arbre
+    displayName: Grand arbre
+    category: Nature
+    prefab: {fileID: 5233226233583825856, guid: 54183168f61ca4442a6bc1f0dc240b3b, type: 3}
+    defaultScale: {x: 3.6, y: 3.6, z: 3.6}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: arbre_fin
+    displayName: "Arbre \xE9lanc\xE9"
+    category: Nature
+    prefab: {fileID: 1073259090508114832, guid: 552fc59a6b95ec44085dae76ada8bc75, type: 3}
+    defaultScale: {x: 3.4, y: 3.4, z: 3.4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: sapin
+    displayName: Sapin
+    category: Nature
+    prefab: {fileID: 6992795036451355921, guid: 0d40fadc6f4edbe40b36f2f6766e868f, type: 3}
+    defaultScale: {x: 3.6, y: 3.6, z: 3.6}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: grand_arbre_neige
+    displayName: "Grand arbre enneig\xE9"
+    category: Nature
+    prefab: {fileID: 9106078211481459842, guid: 2b0555182c29978458182f2cf955f750, type: 3}
+    defaultScale: {x: 3.6, y: 3.6, z: 3.6}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: sapin_neige
+    displayName: "Sapin enneig\xE9"
+    category: Nature
+    prefab: {fileID: 8729652832034636458, guid: 8a173bdf1f75ff44e987b32caa4a20de, type: 3}
+    defaultScale: {x: 3.6, y: 3.6, z: 3.6}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: buisson
+    displayName: Buisson
+    category: Nature
+    prefab: {fileID: 4073262866187383484, guid: 59ddb0464ff212b44b21b933d6624aae, type: 3}
+    defaultScale: {x: 2, y: 2, z: 2}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 1
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: On passe au travers.
+  - id: buisson_neige
+    displayName: "Buisson enneig\xE9"
+    category: Nature
+    prefab: {fileID: 2715705077052279064, guid: a90b2723586c1954ab70e608f1ff55c3, type: 3}
+    defaultScale: {x: 2, y: 2, z: 2}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 1
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: On passe au travers.
+  - id: rocher
+    displayName: Rocher
+    category: Nature
+    prefab: {fileID: 8927069877394909089, guid: df27ba0cff129f644b43d1cd7eb48b54, type: 3}
+    defaultScale: {x: 2.4, y: 2.4, z: 2.4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 2
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: On peut grimper dessus.
+  - id: rocher_plat
+    displayName: Rocher plat
+    category: Nature
+    prefab: {fileID: 3229002117256405546, guid: 713d5911b504a7e4ba1a81de5223d706, type: 3}
+    defaultScale: {x: 2.4, y: 2.4, z: 2.4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 2
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: On peut grimper dessus.
+  - id: gros_rocher
+    displayName: Gros rocher
+    category: Nature
+    prefab: {fileID: 5434608565412200023, guid: 31f3d7d01f08e7f40b3ec37a50670c8b, type: 3}
+    defaultScale: {x: 4, y: 4, z: 4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 2
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: On peut grimper dessus.
+  - id: champignon
+    displayName: "Champignon g\xE9ant"
+    category: Nature
+    prefab: {fileID: 5144235041786191704, guid: fe82dcafbc0a9ab489f5277e9a2f4f43, type: 3}
+    defaultScale: {x: 5, y: 5, z: 5}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: champignon_plat
+    displayName: Champignon plat
+    category: Nature
+    prefab: {fileID: 4835436947318839030, guid: 0aa631a5ec408cd4c80c55fe9308d774, type: 3}
+    defaultScale: {x: 5, y: 5, z: 5}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 3
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: champignons
+    displayName: Groupe de champignons
+    category: Nature
+    prefab: {fileID: 2594500678112148589, guid: a930d1cdae871ed4fb847a4d5ffbe9e6, type: 3}
+    defaultScale: {x: 4, y: 4, z: 4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 1
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: fleur
+    displayName: Grande fleur
+    category: Nature
+    prefab: {fileID: 7770145874619407175, guid: b323759a8efc0ea46855cca6fff1bc3f, type: 3}
+    defaultScale: {x: 4, y: 4, z: 4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 1
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: fleur_2
+    displayName: Fleur
+    category: Nature
+    prefab: {fileID: 8911583015547611291, guid: f6cefc83f3ec27941a64e2940d74c0a4, type: 3}
+    defaultScale: {x: 4, y: 4, z: 4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 1
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: fleur_3
+    displayName: Petite fleur
+    category: Nature
+    prefab: {fileID: 1210080290363592915, guid: f4e0facebbb985b40a5c90ce232b462a, type: 3}
+    defaultScale: {x: 4, y: 4, z: 4}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 1
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: herbe
+    displayName: Touffe d'herbe
+    category: Nature
+    prefab: {fileID: 7633480548735212870, guid: a13700e5c0894704ea33d5b7cef35efc, type: 3}
+    defaultScale: {x: 2.5, y: 2.5, z: 2.5}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 1
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 
+  - id: herbe_rase
+    displayName: Herbe rase
+    category: Nature
+    prefab: {fileID: 1085390564430771827, guid: 16d76bcce51172547aa752266c37d919, type: 3}
+    defaultScale: {x: 3, y: 3, z: 3}
+    defaultRotation: {x: 0, y: 0, z: 0}
+    defaultHeight: 0
+    collider: 1
+    stretchable: 0
+    fixedSize: 0
+    tintable: 0
+    maxCount: 0
+    help: 

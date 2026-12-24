@@ -1,283 +1,332 @@
+using System;
+using TMPro;
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine.UI;
 
-// Fait défiler les beats vers le centre de la lane et gère les effets de hit.
-// L'apparence (couleurs, tailles, sprites) est définie dans la scène et les prefabs :
-// ce script ne contient que le comportement.
+/// <summary>
+/// Montre les beats : un cercle par beat, qui se referme sur le viseur et touche l'anneau cible pile au moment
+/// de jouer. Ce script décide quoi montrer, où et avec quelle force ; <see cref="BeatUI"/> le dessine.
+/// </summary>
 public class BeatmapRenderer : MonoBehaviour
 {
     public static BeatmapRenderer Instance;
 
-    [Header("Prefabs")]
-    public GameObject beatShootPrefab;
-    public GameObject beatDashPrefab;
-    public GameObject beatFinisherPrefab;
-    [Tooltip("Anneau qui s'élargit au centre à chaque hit (il prend la couleur du beat touché).")]
-    public GameObject hitBurstPrefab;
+    [Header("Cercles (en px sur un écran 1920×1080)")]
+    [Tooltip("Rayon de l'anneau cible. Un cercle le touche exactement sur son beat.")]
+    [SerializeField] private float targetRadius = 46f;
+    [Tooltip("Rayon d'un cercle qui vient d'apparaître. Sa durée de vie se règle dans les Options du jeu.")]
+    [SerializeField] private float startRadius = 300f;
+    [Tooltip("Une fois le beat passé, un cercle encore rattrapable se resserre de cette distance.")]
+    [SerializeField] private float lateDepth = 14f;
+    [Tooltip("Épaisseur du prochain cercle.")]
+    [SerializeField] private float circleWidth = 5f;
 
-    [Header("Lane")]
-    public RectTransform container;
-    public RectTransform hitLine;
-    public float pixelsPerSecond = 400f;
-    public float spawnWindow = 2f;
+    [Header("Lisibilité")]
+    [Tooltip("Nombre de cercles visibles en même temps.")]
+    [Range(1, 8)] [SerializeField] private int maxCircles = 6;
+    [Tooltip("Force de chaque cercle, du prochain beat au plus lointain.")]
+    [SerializeField] private float[] focusByRank = { 1f, 0.6f, 0.42f, 0.28f, 0.18f, 0.1f };
 
-    [Header("Tolérance")]
-    public Image goodWindowIndicator;
-    public Image perfectWindowIndicator;
-    [Tooltip("Affiche les zones de tolérance good et perfect sur la lane. Modifiable en Play.")]
-    public bool showTolerance = true;
+    [Header("Scène")]
+    [Tooltip("L'ancienne barre horizontale : cachée au lancement. Peut rester vide.")]
+    [SerializeField] private RectTransform container;
 
-    [Header("Lecture des beats")]
-    [Tooltip("Échelle d'un beat qui vient d'apparaître (loin du centre).")]
-    public float farScale = 0.8f;
-    [Tooltip("Échelle d'un beat arrivé au centre : il grossit en approchant.")]
-    public float nearScale = 1.35f;
-    [Tooltip("Distance (px) au centre à laquelle un beat disparaît, pour que les beats de gauche et de droite ne se touchent pas.")]
-    public float vanishDistance = 38f;
-    [Tooltip("Longueur (px) du fondu avant la disparition.")]
-    public float fadeLength = 45f;
+    // Un beat à peine dépassé reste « le prochain » pendant ce temps, puis laisse la vedette au suivant.
+    const float StillNext = 0.05f;
+    // En dessous de cet écart, deux cercles se confondraient : ils se partagent le tour.
+    const float SameCircle = 7f;
 
-    private int nextSpawnIndex = 0;
-    private List<GameObject> toDestroy = new List<GameObject>();
-    private Coroutine punchRoutine;
-    private bool toleranceShown = true;
+    BeatUI view;
+    TextMeshProUGUI holdLabel;
+    PopText timingLabel;
+    RhythmManager rhythm;
 
-    private void Awake()
+    // Force affichée de chaque beat : elle glisse vers la valeur de son rang au lieu de sauter.
+    float[] focus = Array.Empty<float>();
+    float presence;
+    readonly int[] shown = new int[12];
+
+    /// <summary>Le prochain beat à jouer, et le temps qui en sépare (null s'il n'y en a aucun à l'écran).</summary>
+    public BeatEvent NextBeat { get; private set; }
+    public float NextBeatIn { get; private set; }
+
+    static float ApproachTime => Mathf.Clamp(GameSettings.Current.approachTime, 0.4f, 5f);
+
+    // ---------- Mise en place ----------
+
+    void Awake()
     {
         Instance = this;
-        ApplyToleranceVisibility();
+        if (container != null)
+            container.gameObject.SetActive(false);
     }
 
-    void ApplyToleranceVisibility()
+    void Start()
     {
-        toleranceShown = showTolerance;
+        GameHud hud = GameHud.Create();
+        view = hud.Circles;
+        view.targetRadius = targetRadius;
+        view.circleWidth = circleWidth;
 
-        if (goodWindowIndicator != null)
-            goodWindowIndicator.enabled = showTolerance;
+        holdLabel = HudKit.Title("Maintiens", hud.Center, 27f, Color.white);
+        HudKit.SetAlpha(holdLabel, 0f);
+        timingLabel = new PopText(HudKit.Title("Tôt ou tard", hud.Center, 25f, NeonStyle.TextDim));
 
-        if (perfectWindowIndicator != null)
-            perfectWindowIndicator.enabled = showTolerance;
-    }
-
-    private void Update()
-    {
-        if (showTolerance != toleranceShown)
-            ApplyToleranceVisibility();
-
-        var beatmap = RhythmManager.Instance.beatmap;
-        double songTime = RhythmManager.Instance.GetSongTime();
-
-        if (beatmap == null) return;
-
-        SpawnUpcoming(beatmap, songTime);
-        MoveAndCleanBeats(songTime);
-    }
-
-    // ---------- Beats ----------
-
-    void SpawnUpcoming(BeatmapData beatmap, double songTime)
-    {
-        while (nextSpawnIndex < beatmap.beatEvents.Count)
+        rhythm = RhythmManager.Instance;
+        if (rhythm != null)
         {
-            BeatEvent beat = beatmap.beatEvents[nextSpawnIndex];
-
-            if (beat.time - songTime > spawnWindow)
-                break;
-
-            if (beat.time - songTime < -1f)
-            {
-                nextSpawnIndex++;
-                continue;
-            }
-
-            CreateBeatPair(beat, nextSpawnIndex);
-            nextSpawnIndex++;
-        }
-    }
-
-    void CreateBeatPair(BeatEvent beat, int index)
-    {
-        CreateBeatUI(beat, true, index);
-        CreateBeatUI(beat, false, index);
-    }
-
-    GameObject PrefabFor(BeatAction action)
-    {
-        switch (action)
-        {
-            case BeatAction.Dash: return beatDashPrefab;
-            case BeatAction.Finisher: return beatFinisherPrefab;
-            default: return beatShootPrefab;
-        }
-    }
-
-    void CreateBeatUI(BeatEvent beat, bool fromLeft, int index)
-    {
-        GameObject obj = Instantiate(PrefabFor(beat.action), container);
-
-        BeatUI ui = obj.GetComponent<BeatUI>();
-        RectTransform rt = obj.GetComponent<RectTransform>();
-
-        ui.beatTime = beat.time;
-        ui.action = beat.action;
-        ui.beatIndex = index;
-        ui.fromLeft = fromLeft;
-
-        rt.anchoredPosition = new Vector2(
-            fromLeft ? -spawnWindow * pixelsPerSecond
-                     : spawnWindow * pixelsPerSecond,
-            0
-        );
-
-    }
-
-    void MoveAndCleanBeats(double songTime)
-    {
-        toDestroy.Clear();
-
-        foreach (Transform child in container)
-        {
-            BeatUI ui = child.GetComponent<BeatUI>();
-            if (ui == null) continue;
-
-            RectTransform rt = child.GetComponent<RectTransform>();
-            float timeToBeat = ui.beatTime - (float)songTime;
-
-            float direction = ui.fromLeft ? 1f : -1f;
-            rt.anchoredPosition = new Vector2(direction * timeToBeat * pixelsPerSecond, 0);
-
-            // Le beat grossit en approchant du centre. Le signe X inverse le sprite
-            // d'un côté : les chevrons pointent vers l'extérieur (sens de la fuite).
-            float k = Mathf.Clamp01(timeToBeat / spawnWindow);
-            float scale = Mathf.Lerp(nearScale, farScale, k);
-            rt.localScale = new Vector3(direction * scale, scale, 1f);
-
-            // Distance restante avant le centre (en px, négative si le beat l'a dépassé)
-            float distance = timeToBeat * pixelsPerSecond;
-
-            // Léger fondu juste avant de disparaître
-            Image img = child.GetComponentInChildren<Image>();
-            if (img != null)
-            {
-                Color c = img.color;
-                c.a = Mathf.Lerp(0.35f, 1f, Mathf.InverseLerp(vanishDistance, vanishDistance + fadeLength, distance));
-                img.color = c;
-            }
-
-            // Le beat disparaît un peu avant le centre, touché ou non
-            if (distance <= vanishDistance && ui.TryMarkDestroyed())
-                toDestroy.Add(child.gameObject);
+            rhythm.BeatJudged += OnBeatJudged;
+            rhythm.MissedTiming += OnMissedTiming;
         }
 
-        foreach (var go in toDestroy)
-            Destroy(go);
+        GameSettings.Changed += ApplySettings;
+        ApplySettings();
     }
 
-    public void OnPlayerHit(float hitThreshold)
+    void OnDestroy()
     {
-        var rhythm = RhythmManager.Instance;
-        int targetIndex = rhythm.nextBeatIndex;
-        toDestroy.Clear();
-
-        foreach (Transform child in container)
+        if (rhythm != null)
         {
-            BeatUI ui = child.GetComponent<BeatUI>();
-            if (ui == null) continue;
-
-            if (ui.beatIndex == targetIndex && ui.TryMarkDestroyed())
-                toDestroy.Add(child.gameObject);
+            rhythm.BeatJudged -= OnBeatJudged;
+            rhythm.MissedTiming -= OnMissedTiming;
         }
+        GameSettings.Changed -= ApplySettings;
 
-        // L'effet de hit part toujours du centre, même si le beat est déjà passé (hit tardif)
-        if (targetIndex < rhythm.beatmap.beatEvents.Count)
-            SpawnHitBurst(rhythm.beatmap.beatEvents[targetIndex].action);
-
-        foreach (var go in toDestroy)
-            Destroy(go);
-
-        // Ligne de hit qui "pulse"
-        if (hitLine != null)
-        {
-            if (punchRoutine != null) StopCoroutine(punchRoutine);
-            punchRoutine = StartCoroutine(PunchRoutine());
-        }
+        if (Instance == this)
+            Instance = null;
     }
 
-    // ---------- Effets ----------
-
-    Color BeatColor(BeatAction action)
+    void ApplySettings()
     {
-        GameObject prefab = PrefabFor(action);
-        Image img = prefab != null ? prefab.GetComponentInChildren<Image>() : null;
-        return img != null ? img.color : Color.white;
+        if (view != null)
+            holdLabel.text = "MAINTIENS " + GameInput.NameOf(GameAction.Hold).ToUpperInvariant();
+
+        UpdateWindowIndicators();
     }
 
-    void SpawnHitBurst(BeatAction action)
-    {
-        if (hitBurstPrefab == null) return;
-
-        GameObject go = Instantiate(hitBurstPrefab, container);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchoredPosition = Vector2.zero;
-
-        Image img = go.GetComponent<Image>();
-        StartCoroutine(BurstRoutine(rt, img, BeatColor(action)));
-    }
-
-    IEnumerator BurstRoutine(RectTransform rt, Image img, Color color)
-    {
-        const float duration = 0.3f;
-        float t = 0f;
-
-        while (t < duration)
-        {
-            t += Time.deltaTime;
-            float k = Mathf.Clamp01(t / duration);
-            float ease = 1f - (1f - k) * (1f - k);
-
-            rt.localScale = Vector3.one * Mathf.Lerp(1f, 3.2f, ease);
-            img.color = new Color(color.r, color.g, color.b, Mathf.Lerp(0.9f, 0f, k));
-            yield return null;
-        }
-
-        Destroy(rt.gameObject);
-    }
-
-    IEnumerator PunchRoutine()
-    {
-        const float duration = 0.15f;
-        float t = 0f;
-
-        while (t < duration)
-        {
-            t += Time.deltaTime;
-            float k = Mathf.Clamp01(t / duration);
-            float scale = Mathf.Lerp(1.8f, 1f, 1f - (1f - k) * (1f - k));
-            hitLine.localScale = new Vector3(scale, 1f, 1f);
-            yield return null;
-        }
-
-        hitLine.localScale = Vector3.one;
-        punchRoutine = null;
-    }
-
-    // Largeur des zones = fenêtre de la beatmap (x2 pour les deux côtés du centre) en pixels
+    /// <summary>Nouvelle musique ou nouveaux réglages : recalcule les zones good et perfect.</summary>
     public void UpdateWindowIndicators()
     {
-        var beatmap = RhythmManager.Instance.beatmap;
-        if (beatmap == null) return;
+        if (rhythm == null || rhythm.beatmap == null || view == null)
+            return;
 
-        float goodWidth = (float)beatmap.goodWindow * pixelsPerSecond * 2f;
-        float perfectWidth = (float)beatmap.perfectWindow * pixelsPerSecond * 2f;
+        if (focus.Length != rhythm.Beats.Count)
+            focus = new float[rhythm.Beats.Count];
+        Array.Clear(focus, 0, focus.Length);
 
-        if (goodWindowIndicator)
-            goodWindowIndicator.rectTransform.sizeDelta =
-                new Vector2(goodWidth, goodWindowIndicator.rectTransform.sizeDelta.y);
+        BeatmapData map = rhythm.beatmap;
+        view.showTolerance = GameSettings.Current.showTolerance;
+        view.goodOuter = RadiusAt(map.goodWindow);
+        view.goodInner = RadiusAt(-map.goodWindow);
+        view.perfectOuter = RadiusAt(map.perfectWindow);
+        view.perfectInner = RadiusAt(-map.perfectWindow);
+    }
 
-        if (perfectWindowIndicator)
-            perfectWindowIndicator.rectTransform.sizeDelta =
-                new Vector2(perfectWidth, perfectWindowIndicator.rectTransform.sizeDelta.y);
+    /// <summary>
+    /// Rayon d'un cercle selon le temps qui le sépare de son beat (négatif : le beat est passé).
+    /// Les zones de tolérance passent par la même formule : un cercle est dans la zone si, et seulement si,
+    /// jouer à cet instant donnerait ce résultat.
+    /// </summary>
+    public float RadiusAt(float timeLeft)
+    {
+        if (timeLeft >= 0f)
+            return targetRadius + timeLeft * (startRadius - targetRadius) / ApproachTime;
+
+        return targetRadius + lateDepth * Mathf.Max(-1f, timeLeft / Mathf.Max(0.01f, rhythm.beatmap.goodWindow));
+    }
+
+    /// <summary>Secondes avant le prochain beat de cette action (énorme s'il n'y en a pas dans les prochaines secondes).</summary>
+    public float TimeUntil(BeatAction action)
+    {
+        const float horizon = 4f;
+        if (rhythm == null)
+            return float.MaxValue;
+
+        double time = rhythm.GetSongTime();
+        for (int i = rhythm.nextBeatIndex; i < rhythm.Beats.Count; i++)
+        {
+            float left = (float)(rhythm.Beats[i].time - time);
+            if (left > horizon)
+                break;
+            if (rhythm.Beats[i].action == action && !rhythm.IsJudged(i))
+                return left;
+        }
+
+        return float.MaxValue;
+    }
+
+    // ---------- Chaque image ----------
+
+    // Après RhythmManager.Update : les cercles suivent l'horloge de cette image, pas celle de la précédente.
+    void LateUpdate()
+    {
+        if (rhythm != null && view != null)
+            Show(rhythm.GetSongTime(), Mathf.Min(Time.unscaledDeltaTime, 0.05f));
+    }
+
+    void Show(double time, float dt)
+    {
+        CollectBeats(time, dt);
+
+        presence = Mathf.MoveTowards(presence, view.circleCount > 0 ? 1f : 0f, dt * 3f);
+        view.presence = presence;
+        view.pulse = rhythm.BeatPulse;
+        view.clock += dt;
+        view.bursts.Tick(dt);
+        view.Redraw();
+
+        PlaceHoldLabel(dt);
+        timingLabel.Tick(dt);
+    }
+
+    void CollectBeats(double time, float dt)
+    {
+        view.circleCount = 0;
+        NextBeat = null;
+
+        if (focus.Length != rhythm.Beats.Count)
+            return;
+
+        float approach = ApproachTime;
+        int rank = 0;
+        int count = 0;
+
+        for (int i = rhythm.nextBeatIndex; i < rhythm.Beats.Count && count < shown.Length && rank < maxCircles; i++)
+        {
+            BeatEvent beat = rhythm.Beats[i];
+            float left = (float)(beat.time - time);
+            if (left > approach)
+                break;
+            if (rhythm.IsJudged(i))
+                continue;
+
+            bool current = left > -StillNext || beat.IsHold;
+            if (current && NextBeat == null)
+            {
+                NextBeat = beat;
+                NextBeatIn = left;
+            }
+
+            float target = focusByRank[Mathf.Min(rank, focusByRank.Length - 1)];
+            focus[i] = focus[i] <= 0f ? target : Mathf.MoveTowards(focus[i], target, dt * 5f);
+            if (current)
+                rank++;
+
+            shown[count] = i;
+            view.circles[count] = Describe(beat, i, left, approach);
+            count++;
+        }
+
+        ShareSameCircles(count);
+        view.circleCount = count;
+    }
+
+    BeatCircle Describe(BeatEvent beat, int index, float left, float approach)
+    {
+        BeatmapData map = rhythm.beatmap;
+
+        BeatCircle circle = new BeatCircle
+        {
+            action = beat.action,
+            radius = RadiusAt(left),
+            focus = focus[index],
+            shares = 1
+        };
+
+        // Il naît transparent, puis s'affirme en approchant.
+        float near = 1f - Mathf.Clamp01(left / approach);
+        circle.alpha = Mathf.Lerp(0.12f, 1f, circle.focus) * Mathf.SmoothStep(0f, 1f, near / 0.22f) * Mathf.Lerp(0.65f, 1f, near);
+
+        if (beat.IsHold)
+        {
+            DescribeHold(beat, index, left, ref circle);
+            return circle;
+        }
+
+        // Beat dépassé mais encore rattrapable : il s'efface à mesure que sa chance passe.
+        if (left < 0f)
+            circle.alpha *= 1f - 0.92f * Mathf.InverseLerp(map.perfectWindow * 0.5f, map.goodWindow, -left);
+
+        // Dans la fenêtre perfect il s'embrase ; s'il y en a plusieurs, c'est le prochain qui brille le plus.
+        circle.heat = Mathf.Abs(left) <= map.perfectWindow ? Mathf.Lerp(0.15f, 1f, circle.focus) : 0f;
+        return circle;
+    }
+
+    void DescribeHold(BeatEvent beat, int index, float left, ref BeatCircle circle)
+    {
+        circle.started = left <= 0f;
+        circle.radius = Mathf.Max(targetRadius, circle.radius);
+        circle.endRadius = Mathf.Clamp(RadiusAt(left + beat.duration), circle.radius, startRadius + 40f);
+        circle.held = circle.started && HoldAction.Instance != null && HoldAction.Instance.IsActive;
+        circle.heldShare = rhythm.HeldTime(index) / Mathf.Max(0.01f, beat.duration);
+        circle.heat = circle.started ? (circle.held ? 1f : 0f) : left <= rhythm.beatmap.perfectWindow ? 1f : 0f;
+    }
+
+    // Beats simultanés ou presque : au lieu de se cacher, ils prennent chacun une part du cercle.
+    void ShareSameCircles(int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (view.circles[i].action.IsHold())
+                continue;
+
+            for (int j = 0; j < count; j++)
+            {
+                if (i == j || view.circles[j].action.IsHold())
+                    continue;
+
+                float gap = Mathf.Abs(rhythm.Beats[shown[i]].time - rhythm.Beats[shown[j]].time);
+                if (RadiusAt(gap) - targetRadius > SameCircle)
+                    continue;
+
+                view.circles[i].shares++;
+
+                // Dash d'abord : ses flèches tombent ainsi à gauche et à droite.
+                int mine = Order(view.circles[i].action), other = Order(view.circles[j].action);
+                if (other < mine || (other == mine && j < i))
+                    view.circles[i].share++;
+            }
+        }
+    }
+
+    static int Order(BeatAction action)
+    {
+        return action == BeatAction.Dash ? 0 : action == BeatAction.Shoot ? 1 : 2;
+    }
+
+    // « MAINTIENS R » : accroché en haut de la bande, il descend avec elle puis reste tant qu'on ne tient pas.
+    void PlaceHoldLabel(float dt)
+    {
+        float alpha = 0f;
+
+        for (int i = 0; i < view.circleCount; i++)
+        {
+            BeatCircle circle = view.circles[i];
+            if (!circle.action.IsHold())
+                continue;
+
+            alpha = circle.held ? 0f : circle.alpha;
+            holdLabel.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Min(circle.radius, 150f) + 30f);
+            holdLabel.color = GameSettings.ColorOf(circle.action);
+            break;
+        }
+
+        HudKit.SetAlpha(holdLabel, Mathf.MoveTowards(holdLabel.canvasRenderer.GetAlpha(), alpha, dt * 8f));
+    }
+
+    // ---------- Résultats ----------
+
+    void OnBeatJudged(BeatEvent beat, BeatResult result)
+    {
+        float left = (float)(beat.time - rhythm.GetSongTime());
+        bool atTarget = beat.IsHold || result == BeatResult.Miss;
+        view.bursts.Add(beat.action, result, atTarget ? targetRadius : RadiusAt(left));
+    }
+
+    // Hors rythme : un petit mot juste au-dessus des zones, pour corriger le prochain.
+    void OnMissedTiming(BeatAction action, bool early)
+    {
+        timingLabel.Text.text = early ? "TÔT" : "TARD";
+        timingLabel.Text.color = Color.Lerp(early ? NeonStyle.Cyan : NeonStyle.Orange, Color.white, 0.25f);
+        timingLabel.Show(new Vector2(0f, Mathf.Max(view.goodOuter, 80f) + 22f), Vector2.zero, 0.5f, 1.25f);
     }
 }

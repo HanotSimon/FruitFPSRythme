@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44d64829af9a3124cb8d3bbc1a71911e, type: 3}
+  m_Name: Fruits
+  m_EditorClassIdentifier: Assembly-CSharp::FruitTuning
+  blastRadius: 8
+  knockRadiusFactor: 1.8
+  fuseTime: 0.12
+  chainDelay: 0.14
+  blastKnockSpeed: 17
+  chainBonusPerFruit: 25
+  playerPush: 13
+  playerPushRadius: 6
+  breakSpeed: 16
+  explosiveBreakSpeed: 9
+  bounciness: 0.65
+  momentumTransfer: 0.9
+  extraGravity: 7
+  standUpTime: 0.5
+  dropHeight: 9
+  minPlayerDistance: 9
+  danceLean: 7
+  danceHop: 0.35

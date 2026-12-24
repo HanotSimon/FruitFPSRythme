@@ -9,6 +9,8 @@ public class JuiceFxRunner : MonoBehaviour
 {
     const int MaxSplats = 120;
     const float AirDrag = 0.35f;
+    // Au-delà, les nouvelles explosions de fruit sont moins fournies : beaucoup de morts d'un coup ne ralentissent pas le jeu.
+    const int BusyCount = 300;
 
     enum Kind { Blob, Chunk, Puff, Splat }
 
@@ -45,7 +47,7 @@ public class JuiceFxRunner : MonoBehaviour
         Puff(center, Color.Lerp(juice, Color.white, 0.55f), 0.3f * size, 1.9f * size, 0.14f, false);
 
         // Gouttes de jus : elles retombent et laissent des taches là où elles atterrissent
-        int blobCount = Mathf.Clamp(Mathf.RoundToInt(24f * size), 10, 42);
+        int blobCount = Budget(Mathf.Clamp(Mathf.RoundToInt(24f * size), 10, 42));
         for (int i = 0; i < blobCount; i++)
         {
             Fx fx = Get(JuiceFx.Shape.Sphere);
@@ -63,7 +65,7 @@ public class JuiceFxRunner : MonoBehaviour
         }
 
         // Morceaux de chair
-        int chunkCount = Mathf.Clamp(Mathf.RoundToInt(6f * size), 4, 10);
+        int chunkCount = Budget(Mathf.Clamp(Mathf.RoundToInt(6f * size), 4, 10));
         for (int i = 0; i < chunkCount; i++)
         {
             Fx fx = Get(JuiceFx.Shape.Cube);
@@ -83,6 +85,32 @@ public class JuiceFxRunner : MonoBehaviour
 
         // Grosse flaque sous l'ennemi
         JuiceFx.GroundSplat(center + Vector3.up * 0.3f, JuiceFx.Vary(juice, 0.1f), 1.7f * size);
+    }
+
+    public void Spray(Vector3 origin, Vector3 direction, Color color, int count, float speed, float spread)
+    {
+        Vector3 axis = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector3.up;
+        count = Budget(count);
+
+        for (int i = 0; i < count; i++)
+        {
+            Fx fx = Get(JuiceFx.Shape.Sphere);
+            fx.kind = Kind.Blob;
+            fx.size = Random.Range(0.14f, 0.36f);
+            fx.life = 2.5f;
+            fx.color = JuiceFx.Vary(color);
+            // Les gouttes du bout partent plus vite : la gerbe s'étire au lieu de rester en paquet.
+            fx.vel = (axis + Random.insideUnitSphere * spread).normalized * (speed * Mathf.Lerp(0.45f, 1.1f, (i + 1f) / count));
+
+            Place(fx, origin + Random.insideUnitSphere * 0.3f, Quaternion.identity, Vector3.one * fx.size);
+        }
+    }
+
+    // Moins de gouttes quand l'écran en est déjà plein.
+    int Budget(int wanted)
+    {
+        float free = 1f - (float)active.Count / BusyCount;
+        return Mathf.Max(3, Mathf.RoundToInt(wanted * Mathf.Clamp(free * 1.5f, 0.15f, 1f)));
     }
 
     public void Splat(Vector3 point, Vector3 normal, Color color, float size)

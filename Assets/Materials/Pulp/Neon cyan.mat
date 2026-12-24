@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Neon cyan
+  m_Shader: {fileID: 4800000, guid: 502234dcb26e55940b6107043aa2c8d5, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _BeatStrength: 1.1
+    - _EdgeWidth: 0.06
+    - _Equalizer: 0.35
+    - _GlowStrength: 0.1
+    - _GlowWidth: 0.55
+    - _GridSize: 2
+    - _GridStrength: 0.35
+    - _NeonIntensity: 2.2
+    - _Rim: 0.25
+    - _ScrollSpeed: 6
+    - _Smoothness: 0.45
+    m_Colors:
+    - _BaseColor: {r: 0.101960786, g: 0.08235294, b: 0.14901961, a: 1}
+    - _NeonColor: {r: 0.1764706, g: 0.8039216, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
