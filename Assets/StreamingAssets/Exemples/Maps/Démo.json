@@ -1,0 +1,904 @@
+{
+  "version": 1,
+  "id": "demo-pulp-riff",
+  "nom": "Pulp Riff : la démo",
+  "musique": "dossier/Pulp Riff (démo)",
+  "decalageAudioMs": 0,
+  "difficulte": "normal",
+  "arene": {
+    "forme": "carre",
+    "taille": 100,
+    "hauteurMurs": 14
+  },
+  "ambiance": {
+    "preset": "concert",
+    "cielHaut": "#05060C",
+    "cielHorizon": "#14386E",
+    "sol": "#101218",
+    "murs": "#181B24",
+    "neons": "#2DCDFF",
+    "lumiere": "#FFF0DC",
+    "intensiteLumiere": 1.2,
+    "brouillard": 0.2
+  },
+  "fruits": {
+    "types": [],
+    "total": 0,
+    "enMemeTemps": 10,
+    "secondesEntreDeux": 1.2,
+    "partExplosifs": 0.35
+  },
+  "regles": {
+    "scoreAutomatique": true,
+    "scoreRequis": 0,
+    "pointsDeVie": 5,
+    "fenetrePerfect": 0.12,
+    "fenetreGood": 0.22,
+    "vitesseJoueur": 11,
+    "gravite": 20,
+    "hauteurSaut": 1.8,
+    "fin": "dernierBeat",
+    "secondesApresDernierBeat": 4
+  },
+  "objets": [
+    {
+      "type": "depart_joueur",
+      "position": [0, 0, -40],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "plateforme",
+      "position": [0, 0, 45],
+      "rotation": [0, 0, 0],
+      "taille": [28, 1.5, 9]
+    },
+    {
+      "type": "mur_amplis",
+      "position": [0, 1.5, 48.2],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "caisson",
+      "position": [-8.8, 1.5, 47.8],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "caisson",
+      "position": [8.8, 1.5, 47.8],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "crane",
+      "position": [0, 1.5, 43.55],
+      "rotation": [0, 0, 0],
+      "taille": [0.8, 0.8, 0.8]
+    },
+    {
+      "type": "portique",
+      "position": [0, 1.5, 41.4],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "escalier",
+      "position": [-11.4, 0, 39],
+      "rotation": [0, 0, 0],
+      "taille": [4, 1.5, 3],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "projecteur",
+      "position": [-15.5, 0, 46],
+      "rotation": [0, 340, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "lance_flammes",
+      "position": [-2.6, 0, 38.7],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "barriere",
+      "position": [-2.15, 0, 34],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "escalier",
+      "position": [11.4, 0, 39],
+      "rotation": [0, 0, 0],
+      "taille": [4, 1.5, 3],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "projecteur",
+      "position": [15.5, 0, 46],
+      "rotation": [0, 20, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "lance_flammes",
+      "position": [2.6, 0, 38.7],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "barriere",
+      "position": [2.15, 0, 34],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "mur_amplis",
+      "position": [27, 0, 44.5],
+      "rotation": [0, 12, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "mur_amplis",
+      "position": [-27, 0, 44.5],
+      "rotation": [0, 348, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "guitare",
+      "position": [41.5, 0, 41],
+      "rotation": [0, 30, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "guitare",
+      "position": [-41.5, 0, 41],
+      "rotation": [0, 330, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "lance_flammes",
+      "position": [20, 0, 37],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "lance_flammes",
+      "position": [-20, 0, 37],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "lance_flammes",
+      "position": [31, 0, 36],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "lance_flammes",
+      "position": [-31, 0, 36],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [0, 0, -26.3],
+      "rotation": [0, 0, 0],
+      "taille": [4, 0.15, 12],
+      "reglages": {
+        "vitesse": 30
+      }
+    },
+    {
+      "type": "tremplin",
+      "position": [0, 0, -16.75],
+      "rotation": [0, 0, 0],
+      "taille": [6, 2.4, 6.5],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "plateforme_ronde",
+      "position": [0, 0, 16],
+      "rotation": [0, 0, 0],
+      "taille": [9, 1, 9],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "jump_pad_batterie",
+      "position": [0, 1, 16],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 26
+      }
+    },
+    {
+      "type": "tube_neon",
+      "position": [5.3, 0, 21.3],
+      "rotation": [0, 0, 0],
+      "taille": [1.3, 1.3, 1.3],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [5.3, 0, 10.7],
+      "rotation": [0, 0, 0],
+      "taille": [1.3, 1.3, 1.3],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-5.3, 0, 10.7],
+      "rotation": [0, 0, 0],
+      "taille": [1.3, 1.3, 1.3],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-5.3, 0, 21.3],
+      "rotation": [0, 0, 0],
+      "taille": [1.3, 1.3, 1.3],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "mur",
+      "position": [16.5, 0, -20],
+      "rotation": [0, 90, 0],
+      "taille": [16, 7.5, 1],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "mur",
+      "position": [23.5, 0, -20],
+      "rotation": [0, 90, 0],
+      "taille": [16, 7.5, 1],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "jump_pad",
+      "position": [20, 0, -29],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 17
+      }
+    },
+    {
+      "type": "wall_boost",
+      "position": [16, 2.8, -20],
+      "rotation": [90, 270, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 80
+      }
+    },
+    {
+      "type": "tube_neon",
+      "position": [16.5, 0, -11.4],
+      "rotation": [0, 0, 0],
+      "taille": [1.3, 1.3, 1.3],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [23.5, 0, -11.4],
+      "rotation": [0, 0, 0],
+      "taille": [1.3, 1.3, 1.3],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "mur",
+      "position": [-16.5, 0, -20],
+      "rotation": [0, 270, 0],
+      "taille": [16, 7.5, 1],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "mur",
+      "position": [-23.5, 0, -20],
+      "rotation": [0, 270, 0],
+      "taille": [16, 7.5, 1],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "jump_pad",
+      "position": [-20, 0, -29],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 17
+      }
+    },
+    {
+      "type": "wall_boost",
+      "position": [-16, 2.8, -20],
+      "rotation": [90, 90, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 80
+      }
+    },
+    {
+      "type": "tube_neon",
+      "position": [-16.5, 0, -11.4],
+      "rotation": [0, 0, 0],
+      "taille": [1.3, 1.3, 1.3],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-23.5, 0, -11.4],
+      "rotation": [0, 0, 0],
+      "taille": [1.3, 1.3, 1.3],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "plateforme",
+      "position": [24, 0, 13],
+      "rotation": [0, 90, 0],
+      "taille": [7, 3, 7]
+    },
+    {
+      "type": "escalier",
+      "position": [17.2, 0, 13],
+      "rotation": [0, 90, 0],
+      "taille": [5, 3, 6.6],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "plateforme",
+      "position": [24.5, 6.2, 20.5],
+      "rotation": [0, 90, 0],
+      "taille": [6, 0.8, 6],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "pilier",
+      "position": [24.5, 0, 20.5],
+      "rotation": [0, 90, 0],
+      "taille": [1.6, 6.2, 1.6]
+    },
+    {
+      "type": "jump_pad",
+      "position": [25.4, 3, 11.5],
+      "rotation": [0, 90, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 16
+      }
+    },
+    {
+      "type": "plateforme_hexagone",
+      "position": [31.7, 10.2, 16.6],
+      "rotation": [0, 90, 0],
+      "taille": [6, 0.8, 6],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "pilier",
+      "position": [31.7, 0, 16.6],
+      "rotation": [0, 90, 0],
+      "taille": [1.6, 10.2, 1.6]
+    },
+    {
+      "type": "jump_pad",
+      "position": [23.6, 7, 20.9],
+      "rotation": [0, 90, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 16
+      }
+    },
+    {
+      "type": "eclair",
+      "position": [32.6, 11, 16.6],
+      "rotation": [0, 90, 0],
+      "taille": [0.8, 0.8, 0.8],
+      "couleur": "#FFCD3C"
+    },
+    {
+      "type": "plateforme",
+      "position": [-24, 0, 13],
+      "rotation": [0, 270, 0],
+      "taille": [7, 3, 7]
+    },
+    {
+      "type": "escalier",
+      "position": [-17.2, 0, 13],
+      "rotation": [0, 270, 0],
+      "taille": [5, 3, 6.6],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "plateforme",
+      "position": [-24.5, 6.2, 20.5],
+      "rotation": [0, 270, 0],
+      "taille": [6, 0.8, 6],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "pilier",
+      "position": [-24.5, 0, 20.5],
+      "rotation": [0, 270, 0],
+      "taille": [1.6, 6.2, 1.6]
+    },
+    {
+      "type": "jump_pad",
+      "position": [-25.4, 3, 11.5],
+      "rotation": [0, 270, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 16
+      }
+    },
+    {
+      "type": "plateforme_hexagone",
+      "position": [-31.7, 10.2, 16.6],
+      "rotation": [0, 270, 0],
+      "taille": [6, 0.8, 6],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "pilier",
+      "position": [-31.7, 0, 16.6],
+      "rotation": [0, 270, 0],
+      "taille": [1.6, 10.2, 1.6]
+    },
+    {
+      "type": "jump_pad",
+      "position": [-23.6, 7, 20.9],
+      "rotation": [0, 270, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 16
+      }
+    },
+    {
+      "type": "eclair",
+      "position": [-32.6, 11, 16.6],
+      "rotation": [0, 270, 0],
+      "taille": [0.8, 0.8, 0.8],
+      "couleur": "#FFCD3C"
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [41, 0, -30],
+      "rotation": [0, 0, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [-41, 0, -30],
+      "rotation": [0, 180, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [41, 0, -14],
+      "rotation": [0, 0, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [-41, 0, -14],
+      "rotation": [0, 180, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [41, 0, 2],
+      "rotation": [0, 0, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [-41, 0, 2],
+      "rotation": [0, 180, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [41, 0, 18],
+      "rotation": [0, 0, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [-41, 0, 18],
+      "rotation": [0, 180, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [32, 0, 29],
+      "rotation": [0, 285, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [-32, 0, 29],
+      "rotation": [0, 255, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "arche",
+      "position": [41, 0, -6],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "arche",
+      "position": [-41, 0, -6],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "arche",
+      "position": [41, 0, 10],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "couleur": "#8A4DFF"
+    },
+    {
+      "type": "arche",
+      "position": [-41, 0, 10],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "couleur": "#8A4DFF"
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [-36, 0, -40.5],
+      "rotation": [0, 135, 0],
+      "taille": [4, 0.15, 6],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [-20, 0, -45.5],
+      "rotation": [0, 90, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [20, 0, -45.5],
+      "rotation": [0, 90, 0],
+      "taille": [4, 0.15, 9],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "sol_accelerateur",
+      "position": [36, 0, -41.5],
+      "rotation": [0, 45, 0],
+      "taille": [4, 0.15, 6],
+      "reglages": {
+        "vitesse": 28
+      }
+    },
+    {
+      "type": "mur",
+      "position": [16, 0, 1],
+      "rotation": [0, 90, 0],
+      "taille": [9, 7, 1.2],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "wall_boost",
+      "position": [15.4, 2.8, 1],
+      "rotation": [90, 270, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 90
+      }
+    },
+    {
+      "type": "mur",
+      "position": [-16, 0, 1],
+      "rotation": [0, 270, 0],
+      "taille": [9, 7, 1.2],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "wall_boost",
+      "position": [-15.4, 2.8, 1],
+      "rotation": [90, 90, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "force": 90
+      }
+    },
+    {
+      "type": "flight_case",
+      "position": [25.25, 0, -36],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "flight_case",
+      "position": [28.75, 0, -36],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "flight_case",
+      "position": [27, 2.42, -36],
+      "rotation": [0, 353.8, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "flight_case",
+      "position": [-25.25, 0, -36],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "flight_case",
+      "position": [-28.75, 0, -36],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "flight_case",
+      "position": [-27, 2.42, -36],
+      "rotation": [0, 6.2, 0],
+      "taille": [1, 1, 1]
+    },
+    {
+      "type": "apparition_fruits",
+      "position": [-9, 0, 5],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "rayon": 3,
+        "max": 3
+      }
+    },
+    {
+      "type": "apparition_fruits",
+      "position": [-10, 0, 26],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "rayon": 3,
+        "max": 3
+      }
+    },
+    {
+      "type": "apparition_fruits",
+      "position": [-33, 0, -24],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "rayon": 3,
+        "max": 3
+      }
+    },
+    {
+      "type": "apparition_fruits",
+      "position": [-33, 0, 1],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "rayon": 3,
+        "max": 3
+      }
+    },
+    {
+      "type": "apparition_fruits",
+      "position": [9, 0, 5],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "rayon": 3,
+        "max": 3
+      }
+    },
+    {
+      "type": "apparition_fruits",
+      "position": [10, 0, 26],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "rayon": 3,
+        "max": 3
+      }
+    },
+    {
+      "type": "apparition_fruits",
+      "position": [33, 0, -24],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "rayon": 3,
+        "max": 3
+      }
+    },
+    {
+      "type": "apparition_fruits",
+      "position": [33, 0, 1],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "rayon": 3,
+        "max": 3
+      }
+    },
+    {
+      "type": "apparition_fruits",
+      "position": [0, 0, 3],
+      "rotation": [0, 0, 0],
+      "taille": [1, 1, 1],
+      "reglages": {
+        "rayon": 3,
+        "max": 3
+      }
+    },
+    {
+      "type": "tube_neon",
+      "position": [48.6, 0, -44],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-48.6, 0, -44],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "tube_neon",
+      "position": [48.6, 0, -29],
+      "rotation": [0, 0, 0],
+      "taille": [1.2, 1.2, 1.2],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-48.6, 0, -29],
+      "rotation": [0, 0, 0],
+      "taille": [1.2, 1.2, 1.2],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [48.6, 0, -14],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-48.6, 0, -14],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "tube_neon",
+      "position": [48.6, 0, 1],
+      "rotation": [0, 0, 0],
+      "taille": [1.2, 1.2, 1.2],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-48.6, 0, 1],
+      "rotation": [0, 0, 0],
+      "taille": [1.2, 1.2, 1.2],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [48.6, 0, 16],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-48.6, 0, 16],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "tube_neon",
+      "position": [48.6, 0, 31],
+      "rotation": [0, 0, 0],
+      "taille": [1.2, 1.2, 1.2],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-48.6, 0, 31],
+      "rotation": [0, 0, 0],
+      "taille": [1.2, 1.2, 1.2],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [8, 0, -48.6],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-8, 0, -48.6],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [22, 0, -48.6],
+      "rotation": [0, 0, 0],
+      "taille": [1.2, 1.2, 1.2],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-22, 0, -48.6],
+      "rotation": [0, 0, 0],
+      "taille": [1.2, 1.2, 1.2],
+      "couleur": "#2DCDFF"
+    },
+    {
+      "type": "tube_neon",
+      "position": [36, 0, -48.6],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#FF2D82"
+    },
+    {
+      "type": "tube_neon",
+      "position": [-36, 0, -48.6],
+      "rotation": [0, 0, 0],
+      "taille": [1.8, 1.8, 1.8],
+      "couleur": "#FF2D82"
+    }
+  ]
+}

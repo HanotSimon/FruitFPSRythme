@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
@@ -25,12 +26,11 @@ public static class ScenesSetup
         Prepare(GameSession.MenuScene, "Menu", "MainMenu");
         Prepare(GameSession.CreatorScene, "Créateur", "CreatorView", "CreatorUI");
 
-        EditorBuildSettings.scenes = new[]
-        {
-            new EditorBuildSettingsScene(PathOf(GameSession.MenuScene), true),
-            new EditorBuildSettingsScene(PathOf(GameSession.PlayScene), true),
-            new EditorBuildSettingsScene(PathOf(GameSession.CreatorScene), true)
-        };
+        // Le menu en premier : c'est la scène qui s'ouvre au lancement du jeu.
+        EditorBuildSettings.scenes = new[] { GameSession.MenuScene, GameSession.PlayScene, GameSession.CreatorScene }
+            .Where(name => File.Exists(PathOf(name)))
+            .Select(name => new EditorBuildSettingsScene(PathOf(name), true))
+            .ToArray();
 
         PrepareBuild();
 
@@ -45,6 +45,15 @@ public static class ScenesSetup
 
     static void Prepare(string sceneName, string objectName, params string[] components)
     {
+        foreach (string name in components)
+        {
+            if (Type.GetType(name + ", Assembly-CSharp") == null)
+            {
+                Debug.LogError("Scène " + sceneName + " pas créée : script introuvable, " + name);
+                return;
+            }
+        }
+
         string path = PathOf(sceneName);
         Scene scene = File.Exists(path)
             ? EditorSceneManager.OpenScene(path)
@@ -79,12 +88,6 @@ public static class ScenesSetup
         foreach (string name in components)
         {
             Type type = Type.GetType(name + ", Assembly-CSharp");
-            if (type == null)
-            {
-                Debug.LogError("Script introuvable pour la scène " + sceneName + " : " + name);
-                continue;
-            }
-
             if (UnityEngine.Object.FindAnyObjectByType(type) != null)
                 continue;
 

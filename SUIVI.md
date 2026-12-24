@@ -22,9 +22,9 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 - [ ] Une 3e map de démo montre toutes les nouveautés
 - [x] Tir hors rythme : il tue sans points
 - [ ] Longs sons : labels `Scream` (flammes) et `Chainsaw` (tronçonneuse), touche R maintenue
-- [ ] Style « néon metal » (fond sombre, contours lumineux, éclairs)
+- [x] Style « néon metal » (fond sombre, contours lumineux, éclairs)
 - [ ] `Documents\FruitFPSRythme` avec `Musiques` et `Maps`, commun à l'éditeur et au build
-- [ ] Titre « Pulp Riff »
+- [x] Titre « Pulp Riff »
 
 ## Partie 1 : gameplay
 
@@ -40,17 +40,17 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 - [x] 10. Fruits explosifs, réactions en chaîne spectaculaires et lisibles, ennemis qui rebondissent entre eux
 - [ ] 11. Action longue (colonne « fin » du `.txt`) : flammes et tronçonneuse, testée sur une copie
 - [ ] 12. Sons addictifs pour chaque action, variante Perfect plus satisfaisante, `failsound` plus joué à chaque tir, sons remplaçables facilement
-- [ ] 13. Compteur Miss / Good / Perfect à la fin, total = nombre de beats
+- [x] 13. Compteur Miss / Good / Perfect à la fin, total = nombre de beats
 - [x] 14. Score lié à la vitesse, multiplicateur affiché, scores requis rééquilibrés
 - [x] Saut en l'air, couteau et wall dash : « bon timing » = proche de n'importe quel beat, sans le consommer
 
 ## Partie 2 : menu
 
-- [ ] Jouer : liste des maps (deux niveaux + maps créées), meilleur score, nom de la musique
+- [x] Jouer : liste des maps (deux niveaux + maps créées), meilleur score, nom de la musique
 - [ ] Création de maps : créer, modifier, dupliquer, supprimer
 - [ ] Options : sensibilité, volume musique, volume effets, couleurs des beats, zone de tolérance
-- [ ] Menu pause
-- [ ] Retour au menu depuis la pause et depuis l'écran de fin
+- [x] Menu pause
+- [x] Retour au menu depuis la pause et depuis l'écran de fin
 
 ## Partie 3 : créateur de maps
 
@@ -58,11 +58,11 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 - [ ] Réglages fins rangés à part
 
 ### Musiques
-- [ ] Un sous-dossier par morceau (audio + `.txt`)
+- [x] Un sous-dossier par morceau (audio + `.txt`)
 - [ ] Bouton « ouvrir le dossier », bouton « actualiser »
 - [ ] « Lisez-moi » qui explique le format et les labels
-- [ ] Les deux musiques du projet sont proposées
-- [ ] Fichier manquant ou illisible : message clair qui dit quoi corriger, sans planter
+- [x] Les deux musiques du projet sont proposées
+- [x] Fichier manquant ou illisible : message clair qui dit quoi corriger, sans planter
 
 ### Configuration
 - [ ] Général : nom, musique, décalage audio, difficulté, taille et forme de l'arène, ambiance (ciel, lumière, couleurs)
@@ -88,10 +88,10 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 ## Vérification finale
 
 - [ ] Le projet compile sans erreur, console propre en jeu
-- [ ] Les deux niveaux se lancent depuis le menu et se jouent jusqu'à l'écran de fin
+- [x] Les deux niveaux se lancent depuis le menu et se jouent jusqu'à l'écran de fin
 - [ ] Chacun des 14 points fonctionne en jeu
 - [ ] Une map créée de zéro avec une musique du dossier externe se sauvegarde, se retrouve après redémarrage et se joue
-- [ ] Un dossier de musique incomplet affiche un message clair
+- [x] Un dossier de musique incomplet affiche un message clair
 - [ ] Un build Windows se lance et le créateur de maps y fonctionne
 
 ## Résumé final (court)
@@ -104,7 +104,7 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 
 ## Remise en état de la machine
 
-- [ ] Remettre le son de l'éditeur Unity (coupé pendant les tests)
+- [x] Remettre le son de l'éditeur Unity (coupé pendant les tests)
 - [ ] Signaler `Assets/_Recovery` (créé par Unity, ni committé ni supprimé)
 - [ ] Signaler la CLI Unity restée en 1.3.0 (fichier utilisé par la session)
 - [ ] Remettre 2 processus d'import Unity (réduits à 1 pour libérer de la mémoire ; revient tout seul au redémarrage de Unity)

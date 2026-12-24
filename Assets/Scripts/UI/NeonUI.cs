@@ -75,7 +75,8 @@ public static class NeonUI
         CanvasScaler scaler = go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = Reference;
-        scaler.matchWidthOrHeight = 0.5f;
+        // Toujours au moins 1920 × 1080 : sur un écran très large ou très carré, rien ne se chevauche.
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         if (clickable)
         {

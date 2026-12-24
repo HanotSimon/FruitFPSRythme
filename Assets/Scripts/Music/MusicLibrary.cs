@@ -389,7 +389,8 @@ public static class MusicLibrary
         {
             FileInfo info = new FileInfo(path);
             key = path + "|" + info.Length + "|" + info.LastWriteTimeUtc.Ticks;
-            uri = new Uri(path).AbsoluteUri;
+            // Unity prend un « + » pour une espace : il faut le protéger en plus du reste.
+            uri = new Uri(path).AbsoluteUri.Replace("+", "%2B");
 
             // L'ouvrir pour de bon donne une cause précise (supprimé, verrouillé...), ce que Unity ne fait pas.
             TextFiles.OpenRead(path).Dispose();

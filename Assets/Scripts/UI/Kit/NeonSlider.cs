@@ -94,6 +94,8 @@ public class NeonSlider : NeonRow, IInitializePotentialDragHandler, IDragHandler
     {
         factor = 100f;
         unit = "%";
+        if (step <= 0f)
+            step = 0.01f;
         Show();
         return this;
     }

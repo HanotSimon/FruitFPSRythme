@@ -13,6 +13,8 @@ public class SpeedMeter : MonoBehaviour
     [Tooltip("Vitesse (m/s) à laquelle le multiplicateur est au maximum.")]
     [SerializeField] private float fullSpeed = 34f;
     [SerializeField] private float maxMultiplier = 3f;
+    [Tooltip("Part de la vitesse verticale qui compte. À 1, rebondir sur place sur un tremplin rapporterait autant que courir.")]
+    [Range(0f, 1f)] [SerializeField] private float verticalShare = 0.25f;
     [Tooltip("Secondes pour monter à la vitesse actuelle.")]
     [SerializeField] private float riseTime = 0.12f;
     [Tooltip("Secondes pour redescendre une fois ralenti.")]
@@ -20,6 +22,7 @@ public class SpeedMeter : MonoBehaviour
 
     Vector3 lastPosition;
     float level;
+    float scoredSpeed;
 
     /// <summary>Vitesse réelle en m/s.</summary>
     public float Speed { get; private set; }
@@ -62,10 +65,16 @@ public class SpeedMeter : MonoBehaviour
         if (dt < 0.0001f)
             return;
 
-        Speed = Mathf.Lerp(Speed, (transform.position - lastPosition).magnitude / dt, 1f - Mathf.Exp(-20f * dt));
+        Vector3 step = transform.position - lastPosition;
         lastPosition = transform.position;
 
-        float target = Mathf.InverseLerp(idleSpeed, fullSpeed, Speed);
+        float smooth = 1f - Mathf.Exp(-20f * dt);
+        Speed = Mathf.Lerp(Speed, step.magnitude / dt, smooth);
+
+        step.y *= verticalShare;
+        scoredSpeed = Mathf.Lerp(scoredSpeed, step.magnitude / dt, smooth);
+
+        float target = Mathf.InverseLerp(idleSpeed, fullSpeed, scoredSpeed);
         level = Mathf.MoveTowards(level, target, dt / Mathf.Max(0.01f, target > level ? riseTime : fallTime));
 
         averageSum += Multiplier * dt;
