@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>Poignées affichées sur l'objet sélectionné.</summary>
 public enum CreatorTool { Move, Rotate, Scale }
@@ -178,7 +179,8 @@ public static class CreatorSession
             return;
 
         float now = Time.unscaledTime;
-        bool merge = mergeKey != null && mergeKey == lastMergeKey && now - lastChangeTime < MergeSeconds && undo.Count > 0;
+        bool merge = mergeKey != null && mergeKey == lastMergeKey && undo.Count > 0
+            && (now - lastChangeTime < MergeSeconds || (Mouse.current != null && Mouse.current.leftButton.isPressed));
         if (!merge)
         {
             undo.Add(Snapshot(label));
@@ -417,6 +419,20 @@ public static class CreatorSession
         else if (!selection.Remove(o.uid))
         {
             selection.Add(o.uid);
+        }
+
+        SelectionChanged?.Invoke();
+    }
+
+    /// <summary>Plusieurs objets d'un coup (rectangle, collage) : l'affichage ne se met à jour qu'une fois.</summary>
+    public static void SelectMany(IEnumerable<MapObject> objects, bool additive = false)
+    {
+        if (!additive)
+            selection.Clear();
+        foreach (MapObject o in objects)
+        {
+            if (!selection.Contains(o.uid))
+                selection.Add(o.uid);
         }
 
         SelectionChanged?.Invoke();

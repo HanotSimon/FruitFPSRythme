@@ -8,6 +8,23 @@ using UnityEngine;
 /// </summary>
 public static class MapTemplates
 {
+    /// <summary>Ajoute le départ et les apparitions de la map par défaut, s'il n'y en a pas : la map reste jouable.</summary>
+    public static void AddStarts(MapData map)
+    {
+        MapData model = CreateDefault("", map.music);
+        foreach (string type in new[] { ObjectCatalog.PlayerStart, ObjectCatalog.FruitSpawn })
+        {
+            if (map.objects.Exists(o => o.type == type))
+                continue;
+
+            foreach (MapObject o in model.objects.FindAll(o => o.type == type))
+            {
+                o.uid = 0;
+                map.objects.Add(o);
+            }
+        }
+    }
+
     /// <summary>
     /// La map par défaut, jouable sans rien changer : le centre est dégagé, tout le reste est symétrique autour.
     /// Deux voies rapides en sens inverse font le tour, deux perchoirs et la scène donnent de la hauteur.
