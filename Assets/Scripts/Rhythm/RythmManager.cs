@@ -183,6 +183,10 @@ public class RhythmManager : MonoBehaviour
 
     // ---------- Horloge ----------
 
+    /// <summary>Part d'un son long à tenir pour un Perfect et pour un Good.</summary>
+    public float HoldPerfectShare => holdPerfectShare;
+    public float HoldGoodShare => holdGoodShare;
+
     /// <summary>Position dans la musique, en secondes (négative pendant le compte à rebours).</summary>
     public double GetSongTime()
     {

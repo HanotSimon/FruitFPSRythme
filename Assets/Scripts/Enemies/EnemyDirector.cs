@@ -62,6 +62,7 @@ public static class EnemyDirector
         noAttackUntil = 0f;
         lastPrefab = null;
         Total = SpawnedCount = KilledCount = 0;
+        mapChooses = false;
         explosiveShare = 0f;
         explosiveDebt = Random.Range(0.2f, 0.5f);
         explosiveThreshold = 0.8f;
@@ -77,6 +78,7 @@ public static class EnemyDirector
         Total = Mathf.Max(0, settings.total);
         maxAliveEnemies = Mathf.Max(1, settings.maxAlive);
         explosiveShare = Mathf.Clamp01(settings.explosiveShare);
+        mapChooses = settings.types != null && settings.types.Count > 0;
         FindAllowed(settings.types);
 
         // 0 : chaque point garde son rythme. Sinon un seul rythme pour toute la map.
@@ -170,9 +172,12 @@ public static class EnemyDirector
         return fruit;
     }
 
+    // Les fruits choisis dans les réglages de la map passent avant la liste d'un point d'apparition.
+    static bool mapChooses;
+
     static GameObject PickPrefab(GameObject[] prefabs)
     {
-        bool own = prefabs != null && prefabs.Length > 0;
+        bool own = !mapChooses && prefabs != null && prefabs.Length > 0;
         int count = own ? prefabs.Length : allowed.Count;
         if (count == 0)
             return null;

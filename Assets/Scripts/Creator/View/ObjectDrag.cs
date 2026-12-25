@@ -122,7 +122,7 @@ public class ObjectDrag
         if (!new Plane(Vector3.up, grabPoint).Raycast(ray, out float enter) || enter > 800f)
             return;
 
-        Vector3 delta = ray.GetPoint(enter) - grabPoint;
+        Vector3 delta = PlacementAim.KeepNear(ray.GetPoint(enter)) - grabPoint;
         delta.y = 0f;
         Apply(TransformHandles.SnapMove(edit, delta, step, 0b101), edit.Single ? edit.items[0].rotation : Vector3.zero, step);
     }

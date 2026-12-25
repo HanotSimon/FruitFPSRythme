@@ -31,12 +31,30 @@ public static class AddToCatalogMenu
             for (int i = 2; catalog.Find(free) != null; i++)
                 free = id + "_" + i;
 
-            CatalogSetup.Complete(catalog, new CatalogEntry { id = free, displayName = prefab.name, prefab = prefab });
+            CatalogSetup.Complete(catalog, new CatalogEntry { id = free, displayName = prefab.name, prefab = prefab, defaultHeight = HeightOf(prefab) });
             Debug.Log("Ajouté au catalogue : « " + prefab.name + " », onglet « Décors ».", catalog);
         }
 
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssetIfDirty(catalog);
+    }
+
+    // Un modèle dont le pivot est au centre (cube Unity, fichier importé) serait à moitié enterré : on le remonte.
+    // Des racines ou un socle un peu enfoncés sont voulus, on n'y touche pas.
+    static float HeightOf(GameObject prefab)
+    {
+        Bounds box = MapBuilder.LocalBounds(prefab.transform);
+        Matrix4x4 pose = Matrix4x4.TRS(Vector3.zero, prefab.transform.localRotation, prefab.transform.localScale);
+        float low = float.MaxValue, high = float.MinValue;
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 corner = new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) * 0.5f - 1f);
+            float y = pose.MultiplyPoint3x4(box.center + Vector3.Scale(box.extents, corner)).y;
+            low = Mathf.Min(low, y);
+            high = Mathf.Max(high, y);
+        }
+
+        return low < -0.25f * (high - low) ? -low : 0f;
     }
 
     [MenuItem(Path, true)]

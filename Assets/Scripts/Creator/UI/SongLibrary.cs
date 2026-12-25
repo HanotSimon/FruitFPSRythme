@@ -141,7 +141,20 @@ public class SongLibrary : UiScreen
 
         string id = chosen.id;
         if (CreatorSession.Map.music != id)
-            CreatorSession.Change("Musique : " + NeonUI.Plain(chosen.title), () => CreatorSession.Map.music = id);
+        {
+            bool manual = !CreatorSession.Map.rules.autoScore;
+            CreatorSession.Change("Musique : " + NeonUI.Plain(chosen.title), () =>
+            {
+                CreatorSession.Map.music = id;
+                // Un score réglé pour 300 beats serait impossible à atteindre sur un morceau de 40.
+                CreatorSession.Map.rules.autoScore = true;
+                CreatorSession.Map.rules.requiredScore = 0;
+            });
+
+            if (manual)
+                Toast.Info("Le score à atteindre suit maintenant la nouvelle musique.");
+        }
+
         Close();
     }
 }

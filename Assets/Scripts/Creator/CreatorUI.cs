@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -25,7 +26,7 @@ public class CreatorUI : MonoBehaviour
     FirstVisit visit;
 
     int tabBeforeObject;
-    bool mapChanged, selectionChanged, toolsChanged;
+    bool mapChanged, selectionChanged, toolsChanged, quitAnyway;
     bool calm;      // à l'image d'avant : rien d'ouvert, rien à poser, rien de sélectionné
 
     /// <summary>Les onglets de réglages : 0 = map, 1 = fruits, 2 = règles, 3 = objet.</summary>
@@ -51,6 +52,7 @@ public class CreatorUI : MonoBehaviour
         CreatorSession.SelectionChanged += OnSelection;
         CreatorSession.ToolsChanged += OnTools;
         MusicLibrary.Refreshed += OnMap;
+        Application.wantsToQuit += AskBeforeQuit;
         mapChanged = selectionChanged = toolsChanged = true;
 
         if (FirstVisit.Needed)
@@ -63,6 +65,24 @@ public class CreatorUI : MonoBehaviour
         CreatorSession.SelectionChanged -= OnSelection;
         CreatorSession.ToolsChanged -= OnTools;
         MusicLibrary.Refreshed -= OnMap;
+        Application.wantsToQuit -= AskBeforeQuit;
+    }
+
+    // Alt+F4 ou la croix de la fenêtre : la même question que le bouton Menu, pour ne jamais perdre une map.
+    bool AskBeforeQuit()
+    {
+        if (quitAnyway || !CreatorSession.Dirty || SceneChanger.Busy)
+            return true;
+
+        if (!NeonUI.AnythingOpen)
+            CreatorDialogs.AskBeforeQuit(Quit);
+        return false;
+    }
+
+    void Quit()
+    {
+        quitAnyway = true;
+        Application.Quit();
     }
 
     // On note seulement : l'affichage se met à jour une fois, à la fin de l'image.
@@ -155,13 +175,31 @@ public class CreatorUI : MonoBehaviour
     void Update()
     {
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || SceneChanger.Busy || NeonUI.AnythingOpen || NeonUI.IsTyping || NeonUI.EscapeUsed)
+        if (keyboard == null || SceneChanger.Busy || NeonUI.AnythingOpen || NeonUI.EscapeUsed)
             return;
+
+        // Pas de test au milieu d'un geste : l'objet tenu n'est pas encore posé.
+        bool test = keyboard.f5Key.wasPressedThisFrame && (Mouse.current == null || !Mouse.current.leftButton.isPressed);
+
+        if (NeonUI.IsTyping)
+        {
+            // Ctrl+S ou F5 en pleine saisie : on la termine d'abord, pour que la valeur tapée compte.
+            bool save = CreatorInput.Ctrl && CreatorInput.Letter("s");
+            if (save || test)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+                if (save)
+                    CreatorDialogs.Save();
+                else
+                    CreatorDialogs.Test();
+            }
+            return;
+        }
 
         // Échap sert d'abord à arrêter de poser ou à désélectionner (la vue 3D s'en charge).
         if (keyboard.escapeKey.wasPressedThisFrame && calm)
             CreatorDialogs.LeaveFromKeyboard();
-        else if (keyboard.f5Key.wasPressedThisFrame)
+        else if (test)
             CreatorDialogs.Test();
         else if (keyboard.f1Key.wasPressedThisFrame)
             CreatorDialogs.Shortcuts();

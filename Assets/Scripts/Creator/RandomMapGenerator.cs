@@ -13,9 +13,10 @@ public static class RandomMapGenerator
     const int WantedObjects = 85;
 
     /// <param name="name">Vide : un nom est inventé, d'après le thème.</param>
-    public static MapData Generate(int seed, string name, string music)
+    /// <param name="wanted">La difficulté choisie par le joueur. Sans elle, elle est tirée au sort.</param>
+    public static MapData Generate(int seed, string name, string music, Difficulty? wanted = null)
     {
-        return new Composer(seed, name, music).Compose();
+        return new Composer(seed, name, music, wanted).Compose();
     }
 
     /// <summary>Le nom que la map de cette graine inspire, par exemple « Temple du riff : Gravité lunaire ».</summary>
@@ -40,7 +41,7 @@ public static class RandomMapGenerator
 
         ArenaShape Shape => map.arena.shape;
 
-        public Composer(int seed, string name, string music)
+        public Composer(int seed, string name, string music, Difficulty? wanted = null)
         {
             // Deux graines voisines doivent donner des maps très différentes.
             dice = new Dice(unchecked(seed * 486187739 + 1013904223));
@@ -59,7 +60,7 @@ public static class RandomMapGenerator
             hasStage = dice.Chance(theme.stage);
 
             float level = dice.Range(0f, 1f);
-            MapRules.ApplyDifficulty(map, level < 0.2f ? Difficulty.Easy : level < 0.75f ? Difficulty.Normal : Difficulty.Hard);
+            MapRules.ApplyDifficulty(map, wanted ?? (level < 0.2f ? Difficulty.Easy : level < 0.75f ? Difficulty.Normal : Difficulty.Hard));
             map.fruits.explosiveShare = Mathf.Round(dice.Range(0.1f, 0.35f) * 20f) * 0.05f;
             map.fruits.maxAlive += half > 45f ? 2 : 0;
             if (dice.Chance(0.35f))

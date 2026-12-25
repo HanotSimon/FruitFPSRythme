@@ -172,13 +172,15 @@ public class NewMapScreen : UiScreen
 
     MapData CreateMap(string mapName)
     {
-        return MapTemplates.CreateDefault(mapName, song.id);
+        MapData map = MapTemplates.CreateDefault(mapName, song.id);
+        MapRules.ApplyDifficulty(map, difficulty);
+        return map;
     }
 
     MapData CreateSurprise(string mapName)
     {
         Sfx.Play(SoundId.CreatorSurprise);
-        return RandomMapGenerator.Generate(UnityEngine.Random.Range(1, int.MaxValue), mapName, song.id);
+        return RandomMapGenerator.Generate(UnityEngine.Random.Range(1, int.MaxValue), mapName, song.id, difficulty);
     }
 
     void Create(Func<string, MapData> make, bool edit)
@@ -188,7 +190,6 @@ public class NewMapScreen : UiScreen
 
         string mapName = nameField.Value.Trim();
         MapData map = make(mapName.Length > 0 ? mapName : FreeName());
-        MapRules.ApplyDifficulty(map, difficulty);
 
         string error = MapStorage.Save(map);
         if (error != null)

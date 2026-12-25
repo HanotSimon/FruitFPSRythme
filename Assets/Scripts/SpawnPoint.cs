@@ -73,10 +73,18 @@ public class SpawnPoint : MonoBehaviour, IMapConfigurable
         TrySpawn();
     }
 
+    /// <summary>
+    /// Le nombre de fruits que ce point peut entretenir. Si la map en demande plus que la somme de ses points,
+    /// chacun prend sa part : « 30 fruits en même temps » doit vraiment en donner 30.
+    /// </summary>
+    public int Limit => FruitSpawner.Active
+        ? Mathf.Max(maxAlive, Mathf.CeilToInt(EnemyDirector.maxAliveEnemies / (float)Mathf.Max(1, points.Count)))
+        : maxAlive;
+
     /// <summary>Fait apparaître un fruit ici. Faux s'il n'y a pas la place.</summary>
     public bool TrySpawn()
     {
-        if (AliveCount >= maxAlive || EnemyDirector.IsFull)
+        if (AliveCount >= Limit || EnemyDirector.IsFull)
             return false;
 
         // Un point posé dans un recoin finit par accepter les places derrière un mur, plutôt que de ne servir à rien.

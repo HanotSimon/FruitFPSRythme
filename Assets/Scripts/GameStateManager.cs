@@ -168,7 +168,7 @@ public class GameStateManager : MonoBehaviour
             rhythm.FadeOutMusic(Mathf.Max(0.1f, endTime - fadeStart));
         }
 
-        if (time < endTime && !rhythm.SongFinished)
+        if (time < endTime)
             return;
 
         int score = ScoreManager.Instance != null ? ScoreManager.Instance.GetScore() : 0;
@@ -180,12 +180,16 @@ public class GameStateManager : MonoBehaviour
     {
         float length = rhythm.beatmap.musicClip != null ? rhythm.beatmap.musicClip.length : 0f;
 
-        if (Map.rules.end == MapEnd.EndOfMusic || rhythm.Beats.Count == 0)
+        if (rhythm.Beats.Count == 0)
             return length;
 
         // Jamais avant la fin de la fenêtre du dernier beat : il doit pouvoir être joué et jugé.
         float last = rhythm.LastBeatTime + rhythm.beatmap.goodWindow + 0.1f;
-        return Mathf.Max(last, rhythm.LastBeatTime + Map.rules.endDelay);
+        if (Map.rules.end == MapEnd.EndOfMusic)
+            return Mathf.Max(length, last);
+
+        // Pas de long silence une fois la musique finie.
+        return Mathf.Max(last, Mathf.Min(length, rhythm.LastBeatTime + Map.rules.endDelay));
     }
 
     // ---------- Fin de partie ----------

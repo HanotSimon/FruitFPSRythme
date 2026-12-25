@@ -115,6 +115,8 @@ public class BeatmapRenderer : MonoBehaviour
 
         BeatmapData map = rhythm.beatmap;
         view.showTolerance = GameSettings.Current.showTolerance;
+        view.holdPerfect = rhythm.HoldPerfectShare;
+        view.holdGood = rhythm.HoldGoodShare;
         view.goodOuter = RadiusAt(map.goodWindow);
         view.goodInner = RadiusAt(-map.goodWindow);
         view.perfectOuter = RadiusAt(map.perfectWindow);

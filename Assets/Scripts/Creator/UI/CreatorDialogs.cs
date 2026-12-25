@@ -45,6 +45,15 @@ public static class CreatorDialogs
             ("Enregistrer", () => { if (Save()) GoToMenu(); }, ButtonStyle.Primary));
     }
 
+    /// <summary>Le jeu va se fermer avec des changements non enregistrés.</summary>
+    public static void AskBeforeQuit(System.Action quit)
+    {
+        Modal.Choose("Quitter le jeu ?", "« " + NeonUI.Plain(CreatorSession.Map.name) + " » a des changements non enregistrés.",
+            ("Annuler", null, ButtonStyle.Quiet),
+            ("Ne pas enregistrer", quit, ButtonStyle.Danger),
+            ("Enregistrer", () => { if (Save()) quit(); }, ButtonStyle.Primary));
+    }
+
     /// <summary>Échap : on demande toujours, un appui de trop ne doit pas faire sortir.</summary>
     public static void LeaveFromKeyboard()
     {
@@ -63,7 +72,13 @@ public static class CreatorDialogs
     {
         MapData current = CreatorSession.Map;
         CreatorSession.Placing = null;
-        CreatorSession.Replace("Surprends-moi", RandomMapGenerator.Generate(Random.Range(1, int.MaxValue), current.name, current.music));
+        MapData next = RandomMapGenerator.Generate(Random.Range(1, int.MaxValue), current.name, current.music, current.difficulty);
+        // L'arène, les fruits et l'ambiance changent ; l'objectif et la fin de la map restent ceux du joueur.
+        next.rules.autoScore = current.rules.autoScore;
+        next.rules.requiredScore = current.rules.requiredScore;
+        next.rules.end = current.rules.end;
+        next.rules.endDelay = current.rules.endDelay;
+        CreatorSession.Replace("Surprends-moi", next);
         Toast.Info("Voilà une nouvelle map ! Ctrl + Z pour retrouver la tienne.");
     }
 
@@ -126,8 +141,12 @@ public static class CreatorDialogs
     {
         List<string> problems = new List<string>();
 
+        // L'arène d'origine d'un niveau a déjà son départ et ses apparitions.
+        if (map.arena.shape == ArenaShape.Project)
+            return "";
+
         if (CreatorSession.CountOf(ObjectCatalog.FruitSpawn) == 0)
-            problems.Add("Aucun point d'apparition des fruits : l'arène restera vide. Tu en trouveras dans la palette.");
+            problems.Add("Aucun point d'apparition des fruits : ils arriveront autour du départ. Pose tes propres points pour choisir où.");
 
         MapObject start = map.objects.Find(o => o.type == ObjectCatalog.PlayerStart);
         if (start == null)

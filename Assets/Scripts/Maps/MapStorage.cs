@@ -232,18 +232,35 @@ public static class MapStorage
             string previous = !string.IsNullOrEmpty(map.filePath) && File.Exists(map.filePath) ? map.filePath : null;
             string path = FindPath(map, previous);
 
+            bool renamed = previous != null && !SamePath(previous, path);
+            if (renamed)
+                File.SetAttributes(previous, File.GetAttributes(previous) & ~FileAttributes.ReadOnly);
+
             JsonFiles.Write(path, map);
             map.filePath = path;
 
             // La map a changé de nom : l'ancien fichier part seulement une fois le nouveau bien écrit.
-            if (previous != null && !SamePath(previous, path))
-                File.Delete(previous);
+            if (renamed)
+                DeleteOld(previous);
 
             return null;
         }
         catch (Exception e)
         {
             return $"« {map.name} » n'a pas pu être enregistrée : {TextFiles.Explain(e)}";
+        }
+    }
+
+    // Un ancien fichier retenu par un antivirus ne doit pas faire croire que la map n'est pas enregistrée.
+    static void DeleteOld(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("Ancien fichier de map non supprimé : " + path + " (" + e.Message + ")");
         }
     }
 

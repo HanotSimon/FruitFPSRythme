@@ -48,10 +48,12 @@ public class FruitsPage : CreatorPage
         Follow(() =>
         {
             int count = CreatorSession.CountOf(ObjectCatalog.FruitSpawn);
+            bool original = Map.arena.shape == ArenaShape.Project;
             spawns.text = count == 0
-                ? "Aucun point d'apparition dans la map : pose-en au moins un, sinon aucun fruit ne viendra."
+                ? original ? "Les fruits arrivent aux endroits prévus par l'arène d'origine."
+                    : "Aucun point d'apparition : les fruits arriveront autour du départ."
                 : count == 1 ? "1 point d'apparition dans la map." : count + " points d'apparition dans la map.";
-            spawns.color = count == 0 ? NeonStyle.Danger : NeonStyle.TextDim;
+            spawns.color = count == 0 && !original ? NeonStyle.Gold : NeonStyle.TextDim;
         });
     }
 

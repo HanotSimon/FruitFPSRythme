@@ -24,6 +24,15 @@ public static class PlacementAim
     const float Margin = 25f;
     const float MaxHeight = 80f;
 
+    /// <summary>Un objet glissé vers l'horizon s'arrête un peu après le bord de l'arène.</summary>
+    public static Vector3 KeepNear(Vector3 p)
+    {
+        Bounds arena = ArenaShapes.Bounds(CreatorSession.Map.arena);
+        p.x = Mathf.Clamp(p.x, arena.min.x - Margin, arena.max.x + Margin);
+        p.z = Mathf.Clamp(p.z, arena.min.z - Margin, arena.max.z + Margin);
+        return p;
+    }
+
     static readonly Dictionary<CatalogEntry, bool> wallEntries = new Dictionary<CatalogEntry, bool>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

@@ -15,7 +15,7 @@ public class TransformHandles
     const float TurnStep = 15f;
     const float FineTurnStep = 5f;
     const float MinSize = 0.25f;
-    const float MaxSize = 300f;
+    const float MaxSize = 200f;     // comme MapRules, qui relit les fichiers
     const int RingSides = 60;
 
     static readonly Color[] AxisColors =
@@ -378,7 +378,7 @@ public class TransformHandles
         {
             if (!new Plane(Vector3.up, startOrigin).Raycast(ray, out float enter) || enter > 1500f)
                 return;
-            delta = ray.GetPoint(enter) - startPoint;
+            delta = PlacementAim.KeepNear(ray.GetPoint(enter)) - startPoint;
             delta.y = 0f;
         }
         else

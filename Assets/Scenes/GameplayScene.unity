@@ -309,6 +309,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -446,6 +447,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3396188c09b2b361ac2055d69ac81db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraShake
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96fb993d256dd9449e7c97b8ec532de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraRig
+  shakeAngles: {x: 4.2, y: 4.2, z: 6.5}
+  shakeDistance: 0.22
+  shakeSpeed: 23
+  speedWidening: 9
+  punchIn: 22
+  punchOut: 28
 --- !u!1 &371659561
 GameObject:
   m_ObjectHideFlags: 0
@@ -1144,6 +1163,8 @@ GameObject:
   - component: {fileID: 710781007}
   - component: {fileID: 710781006}
   - component: {fileID: 710781005}
+  - component: {fileID: 710781010}
+  - component: {fileID: 710781009}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1308,8 +1329,44 @@ MonoBehaviour:
   idleSpeed: 2
   fullSpeed: 34
   maxMultiplier: 3
+  verticalShare: 0.25
   riseTime: 0.12
   fallTime: 1.4
+--- !u!114 &710781009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 710781001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69572fc6ff105da4784f34a3cf4e593f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSplat
+  damagePerHit: 1
+  immunitySeconds: 2
+  enemyGraceSeconds: 2.5
+  knockbackForce: 6
+  knockbackDamping: 6
+  scorePenalty: 0
+  overlayRoot: {fileID: 0}
+  blobSprite: {fileID: 0}
+  holdTime: 0.7
+  fadeTime: 1.8
+--- !u!114 &710781010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 710781001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1377ca7fb908dd8408ee51d8e68a8193, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHealth: 5
 --- !u!1 &728471857
 GameObject:
   m_ObjectHideFlags: 0

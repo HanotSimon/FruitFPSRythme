@@ -93,7 +93,7 @@ public class FruitSpawner : MonoBehaviour
 
     float Chance(SpawnPoint point)
     {
-        if (point.AliveCount >= point.maxAlive)
+        if (point.AliveCount >= point.Limit)
             return 0f;
 
         float chance = point == last ? 0.2f : 1f;
