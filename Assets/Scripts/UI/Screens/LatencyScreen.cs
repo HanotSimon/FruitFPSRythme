@@ -60,14 +60,26 @@ public class LatencyScreen : UiScreen
         NeonUI.IconButton(panel, UiIcon.Cross, OnEscape, "Annuler (Échap)", ButtonStyle.Quiet).Place(TextAnchor.UpperRight, 20f, 20f, 52f, 52f);
 
         before = GameSettings.Current.audioLatencyMs;
+        Mute(true);
         StartTicking();
         Restart();
         // Espace sert à taper, pas à cliquer sur un bouton.
         NeonUI.KeyboardNavigation = false;
     }
 
+    static void Mute(bool muted)
+    {
+        if (MenuAudio.Instance == null)
+            return;
+
+        MenuAudio.Instance.Muted = muted;
+        if (muted)
+            MenuAudio.Instance.StopPreview();
+    }
+
     protected override void OnHidden()
     {
+        Mute(false);
         NeonUI.KeyboardNavigation = true;
         if (!accepted)
         {

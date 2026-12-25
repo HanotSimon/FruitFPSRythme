@@ -51,6 +51,7 @@ public class RhythmManager : MonoBehaviour
     private int nextReachedIndex;
 
     private bool[] judged = Array.Empty<bool>();
+    private bool[] hit = Array.Empty<bool>();
     private float[] held = Array.Empty<float>();
     private bool judging;
 
@@ -132,6 +133,7 @@ public class RhythmManager : MonoBehaviour
 
         int count = Beats.Count;
         judged = new bool[count];
+        hit = new bool[count];
         held = new float[count];
         nextBeatIndex = 0;
         nextReachedIndex = 0;
@@ -319,6 +321,7 @@ public class RhythmManager : MonoBehaviour
         }
 
         BeatResult result = bestGap <= beatmap.perfectWindow ? BeatResult.Perfect : BeatResult.Good;
+        hit[best] = true;
         Judge(best, result);
         return result;
     }
@@ -335,7 +338,8 @@ public class RhythmManager : MonoBehaviour
             if (gap > near)
                 break;
 
-            if (Beats[i].action == action && Mathf.Abs(gap) < Mathf.Abs(bestGap))
+            // Un beat déjà réussi n'est ni trop tôt ni trop tard.
+            if (Beats[i].action == action && !hit[i] && Mathf.Abs(gap) < Mathf.Abs(bestGap))
                 bestGap = gap;
         }
 

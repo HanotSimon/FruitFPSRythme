@@ -11,6 +11,7 @@ public class ChainReaction : MonoBehaviour
     /// <summary>Une réaction : du premier fruit qui explose au dernier touché.</summary>
     public class Chain
     {
+        public bool scores;         // commencée en rythme : elle rapporte des points
         public int fruits;          // morts dans cette réaction, le premier compris
         public int explosions;
         public int pending;         // mèches allumées et fruits touchés pas encore tombés
@@ -76,9 +77,12 @@ public class ChainReaction : MonoBehaviour
         instance = null;
     }
 
+    /// <summary>La réaction qui est en train de tuer un fruit rapporte-t-elle des points ? Un tir hors rythme tue sans points, sa réaction aussi.</summary>
+    public static bool Scoring { get; private set; } = true;
+
     /// <summary>Un fruit explosif vient de mourir : sa mèche est allumée.</summary>
     /// <param name="chain">La réaction qui l'a touché, ou null s'il en commence une.</param>
-    public static void Ignite(FruitEnemy fruit, ExplosiveFruit body, Chain chain, int depth)
+    public static void Ignite(FruitEnemy fruit, ExplosiveFruit body, Chain chain, int depth, KillCause cause)
     {
         if (instance == null)
         {
@@ -87,7 +91,7 @@ public class ChainReaction : MonoBehaviour
                 instance.fullEffects[i] = -10f;
         }
 
-        instance.Light(fruit, body, chain, depth);
+        instance.Light(fruit, body, chain, depth, cause);
     }
 
     static Color ColorOf(int depth)
@@ -95,12 +99,12 @@ public class ChainReaction : MonoBehaviour
         return Colors[depth % Colors.Length];
     }
 
-    void Light(FruitEnemy fruit, ExplosiveFruit body, Chain chain, int depth)
+    void Light(FruitEnemy fruit, ExplosiveFruit body, Chain chain, int depth, KillCause cause)
     {
         bool first = chain == null;
         if (first)
         {
-            chain = new Chain { place = fruit.Center };
+            chain = new Chain { place = fruit.Center, scores = GameStateManager.CountsInRhythm(cause) };
             chains.Add(chain);
         }
 
@@ -248,6 +252,7 @@ public class ChainReaction : MonoBehaviour
         if (fruit == null || !fruit.IsAlive)
             return;
 
+        Scoring = hit.chain.scores;
         if (fruit.IsExplosive)
         {
             Fx.Lightning(hit.source, fruit.Center, ColorOf(hit.depth), 0.45f, 0.3f);
@@ -335,7 +340,7 @@ public class ChainReaction : MonoBehaviour
         EnemyDirector.AnnounceChain(chain.fruits, chain.place);
 
         bool playing = GameStateManager.Instance == null || GameStateManager.Instance.Current == GameStateManager.State.Playing;
-        if (playing && ScoreManager.Instance != null)
+        if (playing && chain.scores && ScoreManager.Instance != null)
             ScoreManager.Instance.AddBonus(FruitTuning.Instance.chainBonusPerFruit * (chain.fruits - 1), "RÉACTION EN CHAÎNE ×" + chain.fruits);
     }
 

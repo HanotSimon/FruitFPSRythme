@@ -9,6 +9,10 @@ public static class ScreenMode
         if (Application.isEditor)
             return;
 
+        // Sans limite, la carte graphique tournerait à fond même dans un menu immobile.
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = 240;
+
         GameSettings.Changed += Apply;
         Apply();
     }

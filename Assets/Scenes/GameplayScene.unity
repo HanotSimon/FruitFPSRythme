@@ -1184,7 +1184,7 @@ MonoBehaviour:
   dashKnockSpeed: 15
   finishSpeed: 110
   finishDuration: 0.35
-  finishRange: 100
+  finishRange: 300
   finishAimAngle: 22
   finishFreeDistance: 12
   finishHop: 6.5

@@ -20,6 +20,17 @@ public class AudioFileProbe
 
     const int BlockSize = 128 * 1024;
 
+    /// <summary>Sans ouvrir le fichier : on se fie à son extension, la durée sera connue au chargement.</summary>
+    public static AudioFileProbe FromName(string path)
+    {
+        switch (Path.GetExtension(path).ToLowerInvariant())
+        {
+            case ".wav": return new AudioFileProbe { kind = AudioKind.Wav };
+            case ".ogg": return new AudioFileProbe { kind = AudioKind.Ogg };
+            default: return new AudioFileProbe { kind = AudioKind.Mp3 };
+        }
+    }
+
     public static AudioFileProbe Read(string path)
     {
         AudioFileProbe probe = new AudioFileProbe();

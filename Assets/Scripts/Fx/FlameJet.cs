@@ -273,7 +273,7 @@ public class FlameJet : FxPainter
         float radius = tongue.size * (0.12f + 0.88f * FxEase.OutCubic(progress));
         // Discrète à la sortie (elle passe alors devant le viseur), pleine au milieu de sa course, puis dissipée.
         float visible = FxEase.Smooth((progress - 0.04f) / 0.35f) * (1f - FxEase.Smooth((progress - 0.55f) / 0.45f));
-        visible *= Mathf.Lerp(0.1f, 0.68f, tongue.edge * tongue.edge);
+        visible *= Mathf.Lerp(0.1f, 0.92f, tongue.edge * tongue.edge);
 
         brush.Style(0f, 0.95f, 2.4f, 2.2f);
         brush.Grain(0.9f, tongue.seed * 10f);

@@ -45,6 +45,7 @@ public class LoadingView : NeonGraphic
             Write(HudKit.Title("Nom", area, 92f, NeonStyle.Text), 96f, map.name.ToUpperInvariant());
         Write(HudKit.Title("Chargement", area, 40f, NeonStyle.Pink), -52f, "CHARGEMENT...");
         Write(HudKit.Label("Conseil", area, 25f, NeonStyle.TextDim), -118f, Tips[Random.Range(0, Tips.Length)]);
+        Write(HudKit.Label("Annuler", area, 20f, NeonStyle.TextDim), -176f, "Échap : revenir");
         return view;
     }
 

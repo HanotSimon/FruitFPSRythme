@@ -29,6 +29,9 @@ public class MenuAudio : MonoBehaviour
 
     AudioSource menu, preview;
     float menuFade, previewFade;
+
+    /// <summary>Coupe la musique du menu (pendant la mesure du décalage, elle fausserait tout).</summary>
+    public bool Muted;
     float bpm = 100f;
     int lastBeat;
 
@@ -173,7 +176,7 @@ public class MenuAudio : MonoBehaviour
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
         bool previewing = playing != null && Previewing == playing;
 
-        menuFade = Mathf.MoveTowards(menuFade, previewing ? 0f : 1f, dt / (previewing ? FadeTime : 0.9f));
+        menuFade = Mathf.MoveTowards(menuFade, previewing || Muted ? 0f : 1f, dt / (previewing ? FadeTime : 0.9f));
         if (previewing)
             previewFade = Mathf.MoveTowards(previewFade, 1f, dt / FadeTime);
 

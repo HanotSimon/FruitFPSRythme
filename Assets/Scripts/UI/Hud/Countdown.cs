@@ -36,6 +36,8 @@ public class Countdown : MonoBehaviour
         number.Tick(dt);
         word.Tick(dt);
 
+        AnnounceEmptyArena();
+
         RhythmManager rhythm = RhythmManager.Instance;
         if (step >= Steps || rhythm == null || rhythm.beatmap == null || GameStateManager.Instance == null)
             return;
@@ -58,6 +60,19 @@ public class Countdown : MonoBehaviour
         else
             ShowWord(Words[Random.Range(0, Words.Length)]);
     }
+
+    // Nombre de fruits limité et tous éclatés : on le dit, sinon l'arène vide ressemble à une panne.
+    void AnnounceEmptyArena()
+    {
+        if (emptied || step < Steps || !EnemyDirector.AllCleared || GameStateManager.Instance == null
+            || GameStateManager.Instance.Current != GameStateManager.State.Playing)
+            return;
+
+        emptied = true;
+        ShowWord("TOUS PRESSÉS !");
+    }
+
+    bool emptied;
 
     void ShowNumber(int value, float length)
     {

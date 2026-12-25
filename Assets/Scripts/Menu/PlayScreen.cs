@@ -94,6 +94,12 @@ public class PlayScreen : UiScreen
             list.RevealSoon(row.Rect());
     }
 
+    /// <summary>La map à montrer au retour d'une partie lancée depuis une autre page.</summary>
+    public static void Remember(MapData map)
+    {
+        lastMapId = map.id;
+    }
+
     void AddRow(MapData map)
     {
         SongInfo song = MusicLibrary.Find(map.music);

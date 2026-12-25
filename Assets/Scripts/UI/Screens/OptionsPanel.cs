@@ -66,6 +66,12 @@ public class OptionsPanel : UiScreen
         GameSettings.Apply();
     }
 
+    // Jeu fermé d'un Alt+F4 sans quitter la page : les réglages sont gardés quand même.
+    void OnApplicationQuit()
+    {
+        GameSettings.Apply();
+    }
+
     void AskReset()
     {
         Modal.Confirm("Tout remettre par défaut ?", "Sensibilité, volumes, couleurs, touches : toutes tes options reviennent à celles du départ.",

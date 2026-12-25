@@ -51,9 +51,36 @@ public static class NeonStyle
     {
         titleFont = null;
         textFont = null;
+        fallbacks = null;
         GlowMaterials.Clear();
         glowTemplate = null;
     }
+
+    // Caractère absent de la police : on le cherche dans celle du projet, puis dans celles de Windows
+    // (japonais, coréen, chinois, symboles) pour les noms de musiques et de maps.
+    static List<TMP_FontAsset> Fallbacks(TMP_FontAsset project)
+    {
+        if (fallbacks != null)
+            return fallbacks;
+
+        fallbacks = new List<TMP_FontAsset>();
+        if (project != null)
+            fallbacks.Add(project);
+
+        foreach (string file in new[] { "msgothic.ttc", "malgun.ttf", "msyh.ttc", "seguisym.ttf" })
+        {
+            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), file);
+            TMP_FontAsset font = File.Exists(path) ? TMP_FontAsset.CreateFontAsset(path, 0, 48, 6, GlyphRenderMode.SDFAA, 512, 512) : null;
+            if (font == null)
+                continue;
+            font.name = Path.GetFileNameWithoutExtension(file);
+            fallbacks.Add(font);
+        }
+
+        return fallbacks;
+    }
+
+    static List<TMP_FontAsset> fallbacks;
 
     static TMP_FontAsset LoadWindowsFont(string fileName, int size, int padding)
     {
@@ -68,9 +95,7 @@ public static class NeonStyle
                 if (font != null)
                 {
                     font.name = Path.GetFileNameWithoutExtension(fileName);
-                    // Caractère absent de la police : on va le chercher dans celle du projet.
-                    if (fallback != null)
-                        font.fallbackFontAssetTable = new List<TMP_FontAsset> { fallback };
+                    font.fallbackFontAssetTable = Fallbacks(fallback);
                     return font;
                 }
             }

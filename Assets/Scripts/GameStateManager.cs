@@ -118,11 +118,12 @@ public class GameStateManager : MonoBehaviour
     }
 
     // Tir et couteau hors rythme ne rapportent rien ; tout le reste demande du rythme ou une belle réaction.
-    static bool CountsInRhythm(KillCause cause)
+    public static bool CountsInRhythm(KillCause cause)
     {
         switch (cause)
         {
             case KillCause.Shot: return WeaponSystem.Instance != null && WeaponSystem.Instance.LastShotOnBeat;
+            case KillCause.FruitExplosion: return ChainReaction.Scoring;
             case KillCause.Knife:
             case KillCause.Fall: return false;
             default: return true;

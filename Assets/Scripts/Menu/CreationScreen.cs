@@ -11,6 +11,7 @@ public class CreationScreen : UiScreen
     protected override void Build(RectTransform root)
     {
         RectTransform header = MenuParts.Header(root, "CRÉATION DE MAPS", OnEscape);
+        NeonUI.IconButton(header, UiIcon.Folder, () => GameFolders.Open(GameFolders.Maps), "Ouvrir le dossier des maps : un fichier par map, à envoyer à tes amis (et la Corbeille)");
         NeonUI.Button(header, "MES MUSIQUES", () => Open<MusicScreen>(), ButtonStyle.Normal, UiIcon.Music).Height(60f)
             .Tip("Les morceaux du dossier Musiques : écouter, ajouter, corriger");
 
@@ -91,7 +92,7 @@ public class CreationScreen : UiScreen
             return;
         }
 
-        NeonButton play = NeonUI.IconButton(row, UiIcon.Play, () => GameSession.Play(map), "Jouer");
+        NeonButton play = NeonUI.IconButton(row, UiIcon.Play, () => { PlayScreen.Remember(map); GameSession.Play(map); }, "Jouer");
         play.interactable = problem == null;
         NeonUI.Button(row, "Modifier", () => GameSession.OpenCreator(map), ButtonStyle.Normal, UiIcon.Pencil).Accent(NeonStyle.Pink);
         NeonUI.IconButton(row, UiIcon.Copy, () => Duplicate(map), "Dupliquer");

@@ -197,6 +197,7 @@ public class NewMapScreen : UiScreen
             return;
         }
 
+        PlayScreen.Remember(map);
         if (edit)
             GameSession.OpenCreator(map);
         else

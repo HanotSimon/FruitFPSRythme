@@ -28,6 +28,9 @@ public static class GameFolders
         }
     }
 
+    /// <summary>Windows a refusé Documents : le jeu range tout dans son dossier privé. Le menu prévient le joueur.</summary>
+    public static bool IsFallback { get; private set; }
+
     /// <summary>Un sous-dossier par morceau : le fichier audio et le .txt des beats.</summary>
     public static string Music => Path.Combine(Root, "Musiques");
 
@@ -83,6 +86,7 @@ public static class GameFolders
                 return folder;
         }
 
+        IsFallback = true;
         return Path.Combine(Application.persistentDataPath, FolderName);
     }
 

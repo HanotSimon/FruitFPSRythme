@@ -136,6 +136,11 @@ public static class UiLayout
         if (!element.TryGetComponent(out ContentSizeFitter fitter))
             fitter = element.gameObject.AddComponent<ContentSizeFitter>();
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        // Accroché en haut, il grandit vers le bas (sinon il dépasserait autant au-dessus).
+        RectTransform rect = element.Rect();
+        if (rect.anchorMin.y >= 1f)
+            rect.pivot = new Vector2(rect.pivot.x, 1f);
         return element;
     }
 

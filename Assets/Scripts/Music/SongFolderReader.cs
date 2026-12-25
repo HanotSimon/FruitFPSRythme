@@ -122,6 +122,12 @@ public static class SongFolderReader
         song.errors.Add(firstError);
     }
 
+    static bool IsOnlineOnly(string path)
+    {
+        const int recallOnDataAccess = 0x400000;
+        return ((int)File.GetAttributes(path) & recallOnDataAccess) != 0;
+    }
+
     static string CheckAudio(string folderName, string path, out AudioFileProbe probe)
     {
         string start = $"Dossier « {folderName} » : « {Path.GetFileName(path)} »";
@@ -135,7 +141,8 @@ public static class SongFolderReader
             if (size > BiggestAudio)
                 return start + $" est trop gros ({size / (1024 * 1024)} Mo, 500 au maximum). {ExportToMp3}";
 
-            probe = AudioFileProbe.Read(path);
+            // Fichier OneDrive resté en ligne : le lire ici figerait le jeu le temps de le télécharger.
+            probe = IsOnlineOnly(path) ? AudioFileProbe.FromName(path) : AudioFileProbe.Read(path);
         }
         catch (Exception e)
         {

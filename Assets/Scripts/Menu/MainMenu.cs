@@ -24,7 +24,16 @@ public class MainMenu : MonoBehaviour
 
         UiScreen.Open<HomeScreen>();
         OpenPage(GameSession.MenuPage);
+
+        if (GameFolders.IsFallback && !warned)
+        {
+            warned = true;
+            Modal.Message("Windows bloque le dossier Documents", "Tes maps et tes musiques sont donc rangées ici :\n" + NeonUI.Plain(GameFolders.Root)
+                + "\n\nPour utiliser Documents, autorise le jeu dans Sécurité Windows > Protection contre les ransomwares.");
+        }
     }
+
+    static bool warned;
 
     static void OpenPage(string page)
     {

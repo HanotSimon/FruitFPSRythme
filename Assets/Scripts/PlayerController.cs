@@ -62,7 +62,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float finishSpeed = 110f;
     [Tooltip("Durée maximum de la ruée, quelle que soit la distance.")]
     [SerializeField] private float finishDuration = 0.35f;
-    [SerializeField] private float finishRange = 100f;
+    [SerializeField] private float finishRange = 300f;
     [Tooltip("Tolérance de visée, en degrés autour du viseur.")]
     [SerializeField] private float finishAimAngle = 22f;
     [Tooltip("Distance parcourue quand aucun fruit n'est visé.")]
@@ -215,6 +215,12 @@ public class PlayerController : MonoBehaviour
         controller.enabled = false;
         transform.position = position;
         controller.enabled = true;
+
+        foreach (FruitEnemy fruit in EnemyDirector.All)
+        {
+            if (fruit != null && fruit.IsAlive)
+                fruit.IgnorePlayer();
+        }
 
         runVelocity = velocity = boostVelocity = Vector3.zero;
         isDashing = isFinishing = false;

@@ -62,6 +62,13 @@ public class LevelManager : MonoBehaviour
     }
 #endif
 
+    // Une grosse musique sur un disque lent : on peut renoncer.
+    void LateUpdate()
+    {
+        if (Loading && !SceneChanger.Busy && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            GameSession.Leave();
+    }
+
     IEnumerator Load(MapData map)
     {
         Loading = true;
@@ -85,7 +92,7 @@ public class LevelManager : MonoBehaviour
         AudioClip clip = null;
 
         if (song == null)
-            error = "La musique de cette map est introuvable. Vérifie que son dossier est bien dans Documents\\FruitFPSRythme\\Musiques.";
+            error = MusicLibrary.NotFound;
         else if (!song.IsPlayable)
             error = song.errors[0];
         else
@@ -93,6 +100,8 @@ public class LevelManager : MonoBehaviour
 
         if (clip == null)
         {
+            // Une erreur connue d'avance arrive avant le Start du joueur, qui cacherait le curseur juste après.
+            yield return null;
             Loading = false;
             GameStateManager.ShowLoadingError(map, error ?? "La musique n'a pas pu être chargée.");
             yield break;

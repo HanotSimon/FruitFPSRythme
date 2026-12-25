@@ -248,11 +248,13 @@ public static class MusicLibrary
     /// Charge le son d'une musique (coroutine). Appelle <paramref name="onReady"/> avec le clip,
     /// ou <paramref name="onError"/> avec une phrase claire. Immédiat si c'est la dernière musique chargée.
     /// </summary>
+    public static string NotFound => "La musique de cette map est introuvable. Vérifie que son dossier est bien dans " + GameFolders.Music + ".";
+
     public static IEnumerator LoadClip(SongInfo song, Action<AudioClip> onReady, Action<string> onError)
     {
         if (song == null)
         {
-            onError?.Invoke("Cette musique est introuvable. Vérifie que son dossier est bien dans Documents\\FruitFPSRythme\\Musiques.");
+            onError?.Invoke(NotFound);
             yield break;
         }
 

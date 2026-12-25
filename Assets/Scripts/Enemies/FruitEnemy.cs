@@ -215,18 +215,23 @@ public class FruitEnemy : MonoBehaviour, IShootable
 
     void Start()
     {
-        // Les ennemis ne bloquent pas le joueur. Entre eux ils se cognent, mais se contournent en marchant (Separation).
-        if (col != null)
-        {
-            PlayerSplat player = PlayerSplat.Get();
-            if (player != null && player.Character != null)
-                Physics.IgnoreCollision(col, player.Character);
-        }
+        IgnorePlayer();
 
         if (RhythmManager.Instance != null)
             RhythmManager.Instance.OnBeatReached += OnBeat;
 
         Play("Fall", false);
+    }
+
+    /// <summary>
+    /// Les ennemis ne bloquent pas le joueur. Entre eux ils se cognent, mais se contournent en marchant (Separation).
+    /// À refaire quand le joueur est téléporté : Unity oublie l'exception dès qu'on coupe un collider.
+    /// </summary>
+    public void IgnorePlayer()
+    {
+        PlayerSplat player = PlayerSplat.Get();
+        if (col != null && player != null && player.Character != null)
+            Physics.IgnoreCollision(col, player.Character);
     }
 
     void OnDestroy()
@@ -379,6 +384,8 @@ public class FruitEnemy : MonoBehaviour, IShootable
             move.Normalize();
 
         move = AvoidWalls(move);
+        if (move.sqrMagnitude > 0.01f && grounded && !GroundAhead(move.normalized))
+            move = Vector3.zero;
         desiredVelocity = move * moveSpeed;
 
         Play(move.sqrMagnitude > 0.04f ? "Walk" : "Idle");
@@ -536,6 +543,14 @@ public class FruitEnemy : MonoBehaviour, IShootable
             float traveled = FlatDelta(chargeStart).magnitude;
             float maxDistance = chargeSpeed * chargeMaxDuration;
 
+            // Au bord du vide, il freine des quatre fers.
+            if (grounded && !GroundAhead(lockedDirection))
+            {
+                rb.linearVelocity = new Vector3(0f, v.y, 0f);
+                BeginRecovering(dizzyTime, "RunDrunk", true);
+                return;
+            }
+
             // Ralenti par un fruit qu'il vient de bousculer : ce n'est pas un mur.
             bool bowling = Time.time - lastBowl < 0.35f;
 
@@ -644,6 +659,8 @@ public class FruitEnemy : MonoBehaviour, IShootable
         Vector3 horizontal = dir * (dist / airTime);
 
         facing = dir;
+        // Sans ça, la physique freinerait le saut avant l'image suivante : il retomberait à côté du cercle annoncé.
+        controlHorizontal = false;
         rb.linearVelocity = new Vector3(horizontal.x, hopVelocity, horizontal.z);
         Play("JumpSpinAround", false);
     }
@@ -701,7 +718,7 @@ public class FruitEnemy : MonoBehaviour, IShootable
 
             bool inLane = forward > -0.3f && forward < length + hitRadius
                           && lateral < hitRadius + PlayerRadius + WarningMargin
-                          && Mathf.Abs(p.y - BodyCenter.y) < 1.6f;
+                          && SameHeight(player);
             if (!inLane)
                 return false;
 
@@ -770,7 +787,7 @@ public class FruitEnemy : MonoBehaviour, IShootable
 
         if (IsExplosive && cause != KillCause.Fall)
         {
-            ChainReaction.Ignite(this, explosive, chain, chainDepth);
+            ChainReaction.Ignite(this, explosive, chain, chainDepth, cause);
             return;
         }
 
@@ -1255,10 +1272,25 @@ public class FruitEnemy : MonoBehaviour, IShootable
 
     float GroundHeight(Vector3 near)
     {
-        if (Physics.Raycast(near + Vector3.up * 4f, Vector3.down, out RaycastHit hit, 14f, JuiceFx.EnvironmentMask, QueryTriggerInteraction.Ignore))
-            return hit.point.y;
+        if (!Physics.Raycast(near + Vector3.up * 4f, Vector3.down, out RaycastHit hit, 14f, JuiceFx.EnvironmentMask, QueryTriggerInteraction.Ignore))
+            return transform.position.y;
 
-        return transform.position.y;
+        // La tête du joueur n'est pas le sol : on repart de ses pieds.
+        if (hit.collider is CharacterController)
+        {
+            near.y = hit.collider.bounds.min.y + 0.1f;
+            if (!Physics.Raycast(near, Vector3.down, out hit, 14f, JuiceFx.EnvironmentMask, QueryTriggerInteraction.Ignore))
+                return transform.position.y;
+        }
+
+        return hit.point.y;
+    }
+
+    /// <summary>Y a-t-il de quoi poser les pieds dans cette direction ? Descendre d'une plateforme est permis, pas sauter dans le vide.</summary>
+    bool GroundAhead(Vector3 direction)
+    {
+        Vector3 from = transform.position + direction * (hitRadius + 0.8f) + Vector3.up * 0.5f;
+        return Physics.Raycast(from, Vector3.down, 40f, JuiceFx.EnvironmentMask, QueryTriggerInteraction.Ignore);
     }
 
     Vector3 ClampHopTarget(Vector3 playerPosition)
@@ -1278,10 +1310,15 @@ public class FruitEnemy : MonoBehaviour, IShootable
         if (flat >= hitRadius + PlayerRadius)
             return false;
 
-        // Hauteur : on compare les plages verticales du joueur et du fruit (et non les centres), sinon les
-        // grands fruits (carotte, banane...) dont le collider est centré très haut ne touchent jamais le joueur.
+        return SameHeight(player);
+    }
+
+    // On compare les plages verticales du joueur et du fruit (et non les centres), sinon les grands fruits
+    // (carotte, banane...) dont le collider est centré très haut ne touchent jamais le joueur.
+    bool SameHeight(PlayerSplat player)
+    {
         if (col == null || player.Character == null)
-            return Mathf.Abs(d.y) < 1.6f;
+            return Mathf.Abs(player.Center.y - BodyCenter.y) < 1.6f;
 
         Bounds fruit = col.bounds;
         Bounds body = player.Character.bounds;
