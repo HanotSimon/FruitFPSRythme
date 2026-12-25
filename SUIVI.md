@@ -9,21 +9,21 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 - [x] Un commit par étape terminée
 - [x] Lecture de `Assets/Scripts`, de la scène et des prefabs, état des lieux vérifié en jeu
 - [x] Commentaires et textes du jeu en français
-- [ ] Valeurs réglables dans l'inspecteur
+- [x] Valeurs réglables dans l'inspecteur
 - [x] Uniquement des assets déjà présents ou générés par code
 - [x] Code existant étendu, pas réécrit
 - [x] Le jeu reste jouable à la fin de chaque étape
 
 ## Réponses de Simon (à respecter)
 
-- [ ] Fin de map réglable pour chaque map ; ses deux niveaux finissent après le dernier beat
+- [x] Fin de map réglable pour chaque map ; ses deux niveaux finissent après le dernier beat
 - [x] Niveau 2 : fenêtres ±0,25 s Perfect / ±0,4 s Good ; niveau 1 inchangé (±0,15 / ±0,25)
 - [x] Ses deux niveaux : réglages seulement (score requis, quelques fruits explosifs), décor intact, `.txt` jamais modifiés
 - [x] Une 3e map de démo montre toutes les nouveautés
 - [x] Tir hors rythme : il tue sans points
 - [x] Longs sons : labels `Scream` (flammes) et `Chainsaw` (tronçonneuse), touche R maintenue
 - [x] Style « néon metal » (fond sombre, contours lumineux, éclairs)
-- [ ] `Documents\FruitFPSRythme` avec `Musiques` et `Maps`, commun à l'éditeur et au build
+- [x] `Documents\FruitFPSRythme` avec `Musiques` et `Maps`, commun à l'éditeur et au build
 - [x] Titre « Pulp Riff »
 
 ## Partie 1 : gameplay
@@ -39,7 +39,7 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 - [x] 9. Wall dash avec F (depuis ou le long du mur), WallBoost, sols accélérateurs
 - [x] 10. Fruits explosifs, réactions en chaîne spectaculaires et lisibles, ennemis qui rebondissent entre eux
 - [x] 11. Action longue (colonne « fin » du `.txt`) : flammes et tronçonneuse, testée sur une copie
-- [ ] 12. Sons addictifs pour chaque action, variante Perfect plus satisfaisante, `failsound` plus joué à chaque tir, sons remplaçables facilement
+- [x] 12. Sons addictifs pour chaque action, variante Perfect plus satisfaisante, `failsound` plus joué à chaque tir, sons remplaçables facilement (déclenchement testé ; l'écoute reste à faire par Simon)
 - [x] 13. Compteur Miss / Good / Perfect à la fin, total = nombre de beats
 - [x] 14. Score lié à la vitesse, multiplicateur affiché, scores requis rééquilibrés
 - [x] Saut en l'air, couteau et wall dash : « bon timing » = proche de n'importe quel beat, sans le consommer
@@ -48,7 +48,7 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 
 - [x] Jouer : liste des maps (deux niveaux + maps créées), meilleur score, nom de la musique
 - [x] Création de maps : créer, modifier, dupliquer, supprimer
-- [ ] Options : sensibilité, volume musique, volume effets, couleurs des beats, zone de tolérance
+- [x] Options : sensibilité, volume musique, volume effets, couleurs des beats, zone de tolérance
 - [x] Menu pause
 - [x] Retour au menu depuis la pause et depuis l'écran de fin
 
@@ -59,7 +59,7 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 
 ### Musiques
 - [x] Un sous-dossier par morceau (audio + `.txt`)
-- [ ] Bouton « ouvrir le dossier », bouton « actualiser »
+- [x] Bouton « ouvrir le dossier », bouton « actualiser »
 - [x] « Lisez-moi » qui explique le format et les labels
 - [x] Les deux musiques du projet sont proposées
 - [x] Fichier manquant ou illisible : message clair qui dit quoi corriger, sans planter
@@ -81,36 +81,30 @@ Règle : une case n'est cochée que si le point a été **testé en jeu**, pas s
 
 ### Technique
 - [x] Map sauvegardée en JSON lisible, facile à partager
-- [ ] Tout fonctionne dans un build Windows, catalogue sans API d'éditeur
-- [ ] Nouvel objet dans la palette = une entrée de plus dans le catalogue
+- [x] Tout fonctionne dans un build Windows, catalogue sans API d'éditeur (build de test piloté de bout en bout ; build final lancé jusqu'au menu)
+- [x] Nouvel objet dans la palette = une entrée de plus dans le catalogue (essayé avec un cube, puis retiré)
 - [x] Maps créées et niveaux existants : même chargement, mêmes règles
 
 ## Vérification finale
 
-- [ ] Le projet compile sans erreur, console propre en jeu
+- [x] Le projet compile sans erreur, console propre en jeu
 - [x] Les deux niveaux se lancent depuis le menu et se jouent jusqu'à l'écran de fin
-- [ ] Chacun des 14 points fonctionne en jeu
+- [x] Chacun des 14 points fonctionne en jeu
 - [x] Une map créée de zéro avec une musique du dossier externe se sauvegarde, se retrouve après redémarrage et se joue
 - [x] Un dossier de musique incomplet affiche un message clair
-- [ ] Un build Windows se lance et le créateur de maps y fonctionne
+- [x] Un build Windows se lance et le créateur de maps y fonctionne
 
 ## Résumé final (court)
 
-- [ ] Ce qui marche et a été testé
-- [ ] Ce qui ne l'a pas été ou reste incomplet
-- [ ] Les choix faits à la place de Simon
-- [ ] Ce qu'il doit essayer lui-même (ressenti, sons, équilibrage)
-- [ ] Mini guide : créer sa première map, ajouter un objet à la palette
+- [x] Ce qui marche et a été testé
+- [x] Ce qui ne l'a pas été ou reste incomplet
+- [x] Les choix faits à la place de Simon
+- [x] Ce qu'il doit essayer lui-même (ressenti, sons, équilibrage)
+- [x] Mini guide : créer sa première map, ajouter un objet à la palette
 
 ## Remise en état de la machine
 
 - [x] Remettre le son de l'éditeur Unity (coupé pendant les tests)
-- [ ] Signaler `Assets/_Recovery` (créé par Unity, ni committé ni supprimé)
-- [ ] Signaler la CLI Unity restée en 1.3.0 (fichier utilisé par la session)
+- [x] Signaler `Assets/_Recovery` (créé par Unity, ni committé ni supprimé)
+- [x] Signaler la CLI Unity restée en 1.3.0 (fichier utilisé par la session)
 - [x] Processus d'import Unity revenus à la normale (Unity redémarré le 25 décembre)
-
-## Notes de chantier (à retirer à la fin)
-
-- Limite d'utilisation atteinte le 24 décembre vers 17 h 38 ; Simon a remis des crédits à 18 h. Modules relancés avec des carnets de reprise.
-- RÈGLE DE SIMON (18 h 07) : à 100 % des crédits, tout s'arrête, pas un token de plus. Agents coupés à 80 %, arrêt total à 90 %, moniteurs compris, pas de reprise automatique.
-- Workflow en cours : tâche wv65erouj, exécution wf_4be045af-740 (script scratchpad/workflows/releve.js). Moniteur de fin des agents : bzif38w9d.
