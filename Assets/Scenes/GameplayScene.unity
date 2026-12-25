@@ -728,7 +728,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4beca3deaa7f2d329b9533f0eb99138e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RhythmManager
-  beatmap: {fileID: 11400000, guid: 9b4b92329baf3e7a6891aac26429813a, type: 2}
+  beatmap: {fileID: 0}
   timeBeforeStart: 3
   holdPerfectShare: 0.8
   holdGoodShare: 0.4
@@ -1566,8 +1566,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cac530afaaab8cf47aec32ee377fd85e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
-  level1: {fileID: 11400000, guid: c1130719a0122e745a34e93a3619885f, type: 2}
-  level2: {fileID: 11400000, guid: f13addf49c092e94f8f39d965094c761, type: 2}
 --- !u!4 &902599362
 Transform:
   m_ObjectHideFlags: 0

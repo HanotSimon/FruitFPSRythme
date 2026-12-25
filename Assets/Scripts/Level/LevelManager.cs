@@ -8,12 +8,10 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class LevelManager : MonoBehaviour
 {
-    [Header("Niveaux lancés quand on démarre cette scène directement dans Unity (touches 1 et 2)")]
-    public LevelData level1;
-    public LevelData level2;
-
-    // Choix fait avec les touches 1 et 2, gardé quand la scène se recharge.
+#if UNITY_EDITOR
+    // Niveau lancé quand on démarre cette scène directement dans Unity : touches 1 et 2, gardé quand la scène se recharge.
     private static int editorLevel = 1;
+#endif
 
     /// <summary>La map en cours, une fois construite.</summary>
     public static BuiltMap CurrentMap { get; private set; }
@@ -28,13 +26,12 @@ public class LevelManager : MonoBehaviour
     {
         MapData map = GameSession.Map;
 
+#if UNITY_EDITOR
         // Scène lancée directement depuis Unity : niveau 1 par défaut.
-        if (map == null)
-        {
-            LevelData level = editorLevel == 2 ? level2 : level1;
-            if (level != null)
-                map = level.ToMap();
-        }
+        LevelData[] levels = GameAssets.Instance != null ? GameAssets.Instance.levels : null;
+        if (map == null && levels != null && levels.Length >= editorLevel && levels[editorLevel - 1] != null)
+            map = levels[editorLevel - 1].ToMap();
+#endif
 
         if (map == null)
         {

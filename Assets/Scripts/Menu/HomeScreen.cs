@@ -40,6 +40,11 @@ public class HomeScreen : UiScreen
         tipGroup = tip.gameObject.AddComponent<CanvasGroup>();
         tipNumber = Random.Range(0, 100);
         ShowTip();
+
+        // Pour qu'un testeur puisse dire de quelle version il parle.
+        TextMeshProUGUI version = NeonUI.Label(root, "Version " + Application.version, 22f, NeonStyle.TextDim)
+            .Place(TextAnchor.LowerRight, 44f, 44f, 500f, 40f);
+        version.alignment = TextAlignmentOptions.Right;
     }
 
     static void Big(Component parent, string text, UiIcon icon, ButtonStyle style, System.Action action)
